@@ -9,12 +9,12 @@ $user = getenv('DB_USER') ?: "root";
 $pass = getenv('DB_PASS') ?: "";
 $db   = getenv('DB_NAME') ?: "air_quality";
 $port = getenv('DB_PORT') ? (int)getenv('DB_PORT') : 3306;
-
 $conn = mysqli_init();
 
+// Aktifkan SSL otomatis jika terhubung ke TiDB Cloud
 if ($host !== "localhost" && $host !== "127.0.0.1") {
     mysqli_options($conn, MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, false);
-    mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
+    mysqli_ssl_set($conn, NULL, NULL, "/etc/ssl/certs/ca-certificates.crt", NULL, NULL);
     $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port, NULL, MYSQLI_CLIENT_SSL);
 } else {
     $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port);
