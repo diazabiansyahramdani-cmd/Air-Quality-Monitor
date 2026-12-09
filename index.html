@@ -10,7 +10,7 @@
 
     <style>
         :root {
-            /* NORDIC SLATE PALETTE TOKENS */
+            /* NORDIC SLATE PALETTE TOKENS (ZERO GRADIENTS) */
             --pal-obsidian: #06141B;
             --pal-midnight: #11212D;
             --pal-charcoal: #253745;
@@ -18,21 +18,20 @@
             --pal-mist: #9BA8AB;
             --pal-cloud: #CCD0CF;
 
-            /* SEMANTIC SURFACE & CLEAN GLASS TOKENS (SOLID TINTS, NO GRADIENTS) */
-            --glass-panel-bg: rgba(17, 33, 45, 0.78);
-            --glass-panel-elevated: rgba(37, 55, 69, 0.74);
-            --glass-inset-bg: rgba(6, 20, 27, 0.72);
-            --glass-border: rgba(155, 168, 171, 0.22);
-            --glass-border-highlight: rgba(204, 208, 207, 0.34);
+            /* SEMANTIC SURFACE & CLEAN GLASS TOKENS */
+            --glass-panel-bg: rgba(17, 33, 45, 0.86);
+            --glass-panel-elevated: rgba(37, 55, 69, 0.82);
+            --glass-inset-bg: rgba(6, 20, 27, 0.78);
+            --glass-border: rgba(155, 168, 171, 0.24);
+            --glass-border-highlight: rgba(204, 208, 207, 0.36);
             --glass-shadow:
-                inset 0 1px 0 rgba(204, 208, 207, 0.20),
-                0 20px 44px rgba(3, 10, 14, 0.62);
+                inset 0 1px 0 rgba(204, 208, 207, 0.18),
+                0 14px 32px rgba(3, 10, 14, 0.55);
 
             /* TYPOGRAPHY CONTRAST TOKENS (>= 6.0:1) */
             --text-primary: var(--pal-cloud);
             --text-secondary: var(--pal-mist);
             --text-muted: #849397;
-            --text-on-light: var(--pal-obsidian);
 
             /* SEMANTIC AQI & HAZARD TOKENS (SOLID FILLS) */
             --aqi-good: #52B788;
@@ -41,11 +40,6 @@
             --aqi-sensitive-surface: #9C4215;
             --aqi-unhealthy: #E63946;
             --aqi-unhealthy-surface: #9B1B26;
-
-            /* DYNAMIC ATMOSPHERIC FOG VARIABLES */
-            --fog-density: 0.18;
-            --fog-color-primary: rgba(155, 168, 171, 0.26);
-            --fog-color-secondary: rgba(74, 92, 106, 0.24);
 
             /* MOTION */
             --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
@@ -59,16 +53,16 @@
 
         html {
             font-size: 16px;
-            scroll-behavior: smooth;
         }
 
         body {
             background-color: var(--pal-obsidian);
             color: var(--text-primary);
             font-family: 'JetBrains Mono', monospace;
-            line-height: 1.5;
+            line-height: 1.45;
             min-height: 100vh;
-            padding: 20px 16px 48px;
+            min-height: 100dvh;
+            padding: 18px 16px 32px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -81,151 +75,70 @@
             outline-offset: 2px;
         }
 
-        /* =========================================================
-           REALISTIC DYNAMIC ATMOSPHERIC FOG & HAZARD VIGNETTE
-           ========================================================= */
-        .fog-stage {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-            opacity: var(--fog-density);
-            transition: opacity 1.3s var(--ease-fluid);
-        }
-
-        .fog-layer {
-            position: absolute;
-            top: -20%;
-            left: -50%;
-            width: 200%;
-            height: 140%;
-            will-change: transform;
-            transition: background 1.3s var(--ease-fluid);
-        }
-
-        .fog-layer-1 {
-            background:
-                radial-gradient(ellipse 38% 28% at 22% 32%, var(--fog-color-primary) 0%, transparent 72%),
-                radial-gradient(ellipse 45% 32% at 74% 64%, var(--fog-color-secondary) 0%, transparent 75%),
-                radial-gradient(ellipse 32% 24% at 48% 18%, var(--fog-color-primary) 0%, transparent 70%);
-            filter: blur(36px);
-            animation: driftFogSlow 36s ease-in-out infinite alternate;
-        }
-
-        .fog-layer-2 {
-            background:
-                radial-gradient(ellipse 42% 30% at 68% 26%, var(--fog-color-secondary) 0%, transparent 74%),
-                radial-gradient(ellipse 50% 35% at 28% 76%, var(--fog-color-primary) 0%, transparent 76%),
-                radial-gradient(ellipse 36% 26% at 86% 82%, var(--fog-color-secondary) 0%, transparent 72%);
-            filter: blur(50px);
-            animation: driftFogReverse 28s ease-in-out infinite alternate;
-        }
-
-        .fog-layer-3 {
-            background-color: var(--fog-color-secondary);
-            opacity: 0.35;
-            filter: blur(24px);
-            animation: breatheMist 13s ease-in-out infinite alternate;
-        }
-
-        .fog-texture {
-            position: absolute;
-            inset: 0;
-            opacity: 0.20;
-            mix-blend-mode: screen;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='mistNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23mistNoise)' opacity='0.68'/%3E%3C/svg%3E");
-            background-size: 460px 460px;
-            animation: driftNoise 42s linear infinite;
-        }
-
-        /* SCREEN-EDGE HAZARD VIGNETTE WHEN AQI >= 101 */
+        /* SCREEN-EDGE HAZARD VIGNETTE (LIGHTWEIGHT BOX-SHADOW, NO BLUR FILTER) */
         .hazard-vignette {
             position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 2;
+            z-index: 20;
             opacity: 0;
-            transition: opacity 0.6s var(--ease-fluid);
+            transition: opacity 0.4s var(--ease-fluid);
         }
 
         .hazard-vignette.vignette-sensitive {
             opacity: 1;
-            box-shadow: inset 0 0 80px rgba(249, 132, 74, 0.32);
-            animation: vignettePulse 2.4s ease-in-out infinite;
+            box-shadow: inset 0 0 42px rgba(249, 132, 74, 0.35);
+            animation: vignettePulse 2.2s ease-in-out infinite;
         }
 
         .hazard-vignette.vignette-unhealthy {
             opacity: 1;
-            box-shadow: inset 0 0 100px rgba(230, 57, 70, 0.44);
-            animation: vignettePulse 1.5s ease-in-out infinite;
+            box-shadow: inset 0 0 54px rgba(230, 57, 70, 0.48);
+            animation: vignettePulse 1.4s ease-in-out infinite;
         }
 
         @keyframes vignettePulse {
-            0%, 100% { opacity: 0.55; }
+            0%, 100% { opacity: 0.5; }
             50% { opacity: 1; }
         }
 
-        @keyframes driftFogSlow {
-            0% { transform: translate3d(-4%, -2%, 0) scale(1); }
-            100% { transform: translate3d(6%, 3%, 0) scale(1.06); }
-        }
-
-        @keyframes driftFogReverse {
-            0% { transform: translate3d(5%, 2%, 0) scale(1.04); }
-            100% { transform: translate3d(-6%, -3%, 0) scale(0.98); }
-        }
-
-        @keyframes breatheMist {
-            0% { opacity: 0.25; transform: translate3d(0, 1%, 0); }
-            100% { opacity: 0.45; transform: translate3d(0, -1.5%, 0); }
-        }
-
-        @keyframes driftNoise {
-            0% { background-position: 0 0; }
-            100% { background-position: 460px 230px; }
-        }
-
         /* =========================================================
-           CLEAN LIQUID GLASS PANEL PRIMITIVES (SOLID TINTS)
+           CLEAN GLASS PANEL PRIMITIVES (SOLID TINTS, NO GRADIENTS)
            ========================================================= */
         .liquid-glass {
             position: relative;
             background-color: var(--glass-panel-bg);
-            backdrop-filter: blur(22px) saturate(135%);
-            -webkit-backdrop-filter: blur(22px) saturate(135%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
             border-top-color: var(--glass-border-highlight);
             box-shadow: var(--glass-shadow);
-            overflow: hidden;
         }
 
         .liquid-glass-elevated {
             background-color: var(--glass-panel-elevated);
-            border-top-color: rgba(204, 208, 207, 0.40);
+            border-top-color: rgba(204, 208, 207, 0.42);
         }
 
         .glass-subcard {
             background-color: var(--glass-inset-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(155, 168, 171, 0.16);
-            border-top-color: rgba(204, 208, 207, 0.24);
+            border: 1px solid rgba(155, 168, 171, 0.18);
+            border-top-color: rgba(204, 208, 207, 0.25);
         }
 
         /* =========================================================
-           MAIN CONTAINER & CLEAN SOLID NAVIGATION BUTTONS
+           MAIN CONTAINER & NAVIGATION
            ========================================================= */
         .container {
             width: 100%;
             max-width: 1280px;
             position: relative;
             z-index: 1;
-            animation: pageReveal 0.6s var(--ease-fluid) both;
+            animation: pageReveal 0.45s var(--ease-fluid) both;
         }
 
         @keyframes pageReveal {
-            from { opacity: 0; transform: translateY(12px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -234,22 +147,22 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 14px;
-            border-radius: 16px;
-            padding: 14px 20px;
-            margin-bottom: 18px;
+            gap: 12px;
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 16px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .brand-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
             background-color: var(--pal-cloud);
             color: var(--pal-obsidian);
             display: grid;
@@ -258,15 +171,15 @@
         }
 
         .brand-title {
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             font-weight: 800;
             color: var(--pal-cloud);
             letter-spacing: -0.02em;
-            line-height: 1.25;
+            line-height: 1.2;
         }
 
         .brand-subtitle {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--pal-mist);
             font-weight: 600;
         }
@@ -284,28 +197,24 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 7px;
             min-height: 44px;
             background-color: transparent;
             color: var(--pal-mist);
             border: 1px solid transparent;
-            border-radius: 8px;
-            padding: 10px 18px;
+            border-radius: 7px;
+            padding: 8px 16px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
             text-transform: uppercase;
-            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid), transform 0.16s var(--ease-fluid);
+            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid);
         }
 
         .tab-btn:hover {
             background-color: var(--pal-charcoal);
             color: var(--pal-cloud);
-        }
-
-        .tab-btn:active {
-            transform: scale(0.98);
         }
 
         .tab-btn.active {
@@ -314,17 +223,17 @@
         }
 
         /* =========================================================
-           GLOBAL HIGH-VISIBILITY HAZARD BANNER (SOLID SURFACE)
+           GLOBAL HIGH-VISIBILITY HAZARD BANNER (AQI >= 101)
            ========================================================= */
         .global-hazard-bar {
             display: none;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 14px;
-            border-radius: 14px;
-            padding: 15px 20px;
-            margin-bottom: 20px;
+            gap: 12px;
+            border-radius: 12px;
+            padding: 13px 16px;
+            margin-bottom: 16px;
             position: relative;
             overflow: hidden;
         }
@@ -339,7 +248,7 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 5px;
+            height: 4px;
             background: repeating-linear-gradient(
                 -45deg,
                 #ffffff,
@@ -354,27 +263,25 @@
         .global-hazard-bar.hazard-sensitive {
             background-color: var(--aqi-sensitive-surface);
             border: 2px solid var(--aqi-sensitive);
-            box-shadow: 0 12px 30px rgba(249, 132, 74, 0.34);
-            animation: alertSlideIn 0.38s var(--ease-fluid) both, pulseAmberGlow 2.2s ease-in-out infinite;
+            animation: pulseAmberGlow 2.2s ease-in-out infinite;
         }
 
         .global-hazard-bar.hazard-unhealthy {
             background-color: var(--aqi-unhealthy-surface);
             border: 2px solid var(--aqi-unhealthy);
-            box-shadow: 0 14px 36px rgba(230, 57, 70, 0.46);
-            animation: alertSlideIn 0.38s var(--ease-fluid) both, pulseCrimsonGlow 1.35s ease-in-out infinite;
+            animation: pulseCrimsonGlow 1.35s ease-in-out infinite;
         }
 
         .global-hazard-left {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
         .beacon-ring {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
             background-color: rgba(6, 20, 27, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.45);
             color: #ffffff;
@@ -388,17 +295,17 @@
             display: inline-block;
             background-color: #ffffff;
             color: var(--pal-obsidian);
-            font-size: 0.68rem;
+            font-size: 0.65rem;
             font-weight: 800;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 4px;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 4px;
+            letter-spacing: 0.04em;
+            margin-bottom: 3px;
         }
 
         .global-hazard-msg {
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: #ffffff;
         }
@@ -412,14 +319,13 @@
         .hazard-chip {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
             background-color: rgba(6, 20, 27, 0.45);
             border: 1px solid rgba(255, 255, 255, 0.32);
             color: #ffffff;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            padding: 6px 10px;
-            border-radius: 8px;
+            padding: 5px 9px;
+            border-radius: 6px;
         }
 
         @keyframes hazardStripeMove {
@@ -429,26 +335,117 @@
 
         @keyframes beaconShake {
             0%, 100% { transform: scale(1) rotate(0deg); }
-            15% { transform: scale(1.1) rotate(-8deg); }
-            30% { transform: scale(1.1) rotate(8deg); }
-            45% { transform: scale(1.05) rotate(-5deg); }
-            60% { transform: scale(1.05) rotate(5deg); }
+            15% { transform: scale(1.08) rotate(-7deg); }
+            30% { transform: scale(1.08) rotate(7deg); }
+            45% { transform: scale(1.04) rotate(-4deg); }
+            60% { transform: scale(1.04) rotate(4deg); }
         }
 
         /* =========================================================
-           DASHBOARD GRID & PANELS
+           MOBILE COMPACT STATION BAR (HIDDEN ON DESKTOP)
+           ========================================================= */
+        .mobile-station-bar {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mobile-region-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .mob-reg-btn {
+            min-height: 44px;
+            background-color: var(--pal-obsidian);
+            border: 1px solid var(--pal-charcoal);
+            color: var(--pal-mist);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 4px 2px;
+            text-align: center;
+            transition: background-color 0.18s var(--ease-fluid), color 0.18s var(--ease-fluid);
+        }
+
+        .mob-reg-btn.active {
+            background-color: var(--pal-cloud);
+            color: var(--pal-obsidian);
+            border-color: var(--pal-cloud);
+        }
+
+        .mobile-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mob-step-btn {
+            min-width: 44px;
+            min-height: 44px;
+            background-color: var(--pal-obsidian);
+            border: 1px solid var(--pal-slate);
+            color: var(--pal-cloud);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .mob-step-btn:active {
+            background-color: var(--pal-cloud);
+            color: var(--pal-obsidian);
+        }
+
+        .mob-select {
+            min-height: 44px;
+            background-color: var(--pal-obsidian);
+            border: 1px solid var(--pal-slate);
+            color: var(--pal-cloud);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 0 10px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23CCD0CF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 9px center;
+            padding-right: 28px;
+        }
+
+        .mob-station-select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mob-status-select {
+            width: 96px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           DASHBOARD GRID & PANELS (DESKTOP)
            ========================================================= */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1.15fr 1fr;
-            gap: 22px;
+            gap: 20px;
             align-items: start;
         }
 
         .panel {
-            border-radius: 18px;
-            padding: 20px;
-            transition: border-color 0.35s var(--ease-fluid), box-shadow 0.35s var(--ease-fluid);
+            border-radius: 16px;
+            padding: 18px;
         }
 
         .panel-header {
@@ -457,8 +454,8 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
             border-bottom: 1px solid var(--glass-border);
         }
 
@@ -469,7 +466,7 @@
         }
 
         .panel-title {
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 800;
             color: var(--pal-cloud);
             text-transform: uppercase;
@@ -480,19 +477,19 @@
             background-color: var(--pal-obsidian);
             color: var(--pal-cloud);
             border: 1px solid var(--pal-slate);
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
             padding: 4px 10px;
-            border-radius: 8px;
+            border-radius: 7px;
             font-variant-numeric: tabular-nums;
         }
 
-        /* FILTER TOOLBAR (CLEAN FLAT BUTTONS, NO GRADIENTS) */
+        /* FILTER TOOLBAR (DESKTOP) */
         .filter-toolbar {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            margin-bottom: 14px;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
         .filter-group {
@@ -501,8 +498,8 @@
             gap: 8px;
             background-color: var(--pal-obsidian);
             border: 1px solid var(--pal-charcoal);
-            border-radius: 10px;
-            padding: 6px;
+            border-radius: 9px;
+            padding: 5px;
         }
 
         .filter-pill {
@@ -511,12 +508,12 @@
             border: 1px solid transparent;
             color: var(--pal-mist);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
-            padding: 8px 13px;
-            border-radius: 7px;
+            padding: 8px 12px;
+            border-radius: 6px;
             cursor: pointer;
-            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid), border-color 0.2s var(--ease-fluid), transform 0.16s var(--ease-fluid);
+            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid);
         }
 
         .filter-pill:hover {
@@ -524,42 +521,36 @@
             background-color: var(--pal-charcoal);
         }
 
-        .filter-pill:active {
-            transform: scale(0.98);
-        }
-
         .filter-pill.active {
             background-color: var(--pal-mist);
             color: var(--pal-obsidian);
-            border-color: var(--pal-mist);
         }
 
         .filter-pill.region-active {
             background-color: var(--pal-cloud);
             color: var(--pal-obsidian);
-            border-color: var(--pal-cloud);
         }
 
-        /* STATION TABLE */
+        /* STATION TABLE (DESKTOP) */
         .table-wrap {
             background-color: var(--glass-inset-bg);
             border: 1px solid var(--glass-border);
-            border-radius: 12px;
+            border-radius: 11px;
             overflow: hidden;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
         }
 
         thead th {
             background-color: var(--pal-midnight);
             color: var(--pal-mist);
             text-align: left;
-            padding: 12px 12px;
-            font-size: 0.72rem;
+            padding: 11px 12px;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -572,8 +563,8 @@
         }
 
         tr.region-divider-row td {
-            padding: 8px 12px;
-            font-size: 0.72rem;
+            padding: 7px 12px;
+            font-size: 0.7rem;
             font-weight: 800;
             letter-spacing: 0.06em;
             text-transform: uppercase;
@@ -586,14 +577,10 @@
             color: var(--pal-mist);
         }
 
-        tr.region-divider-row.depok-header td {
-            color: var(--pal-cloud);
-        }
-
         tbody tr.station-row {
             border-bottom: 1px solid rgba(74, 92, 106, 0.25);
             cursor: pointer;
-            transition: background-color 0.2s var(--ease-fluid);
+            transition: background-color 0.18s var(--ease-fluid);
         }
 
         tbody tr.station-row:last-child {
@@ -605,7 +592,7 @@
         }
 
         tbody tr.selected-row {
-            background-color: rgba(74, 92, 106, 0.38);
+            background-color: rgba(74, 92, 106, 0.40);
             box-shadow: inset 4px 0 0 var(--pal-cloud);
         }
 
@@ -614,7 +601,7 @@
         }
 
         td {
-            padding: 10px 12px;
+            padding: 9px 12px;
             color: var(--pal-mist);
             vertical-align: middle;
         }
@@ -631,21 +618,13 @@
             font-weight: 700;
         }
 
-        .mobile-subregion {
-            display: none;
-            font-size: 0.7rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
         .status-tag {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            padding: 4px 9px;
+            padding: 3px 8px;
             border-radius: 6px;
             white-space: nowrap;
         }
@@ -664,18 +643,18 @@
 
         .btn-view {
             min-height: 44px;
-            min-width: 72px;
+            min-width: 70px;
             background-color: var(--pal-midnight);
             color: var(--pal-cloud);
             border: 1px solid var(--pal-slate);
-            border-radius: 8px;
-            padding: 8px 12px;
+            border-radius: 7px;
+            padding: 8px 11px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
-            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid), border-color 0.2s var(--ease-fluid);
+            transition: background-color 0.18s var(--ease-fluid), color 0.18s var(--ease-fluid);
         }
 
         tbody tr.selected-row .btn-view,
@@ -686,15 +665,15 @@
         }
 
         /* =========================================================
-           DETAIL PANEL & PROMINENT IN-PANEL HAZARD ALERT
+           DETAIL PANEL & IN-PANEL HAZARD ALERT
            ========================================================= */
         .detail-meta {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 12px;
-            margin-bottom: 16px;
-            padding-bottom: 14px;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--glass-border);
         }
 
@@ -703,20 +682,20 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .station-kicker {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--text-muted);
             text-transform: uppercase;
             font-weight: 700;
         }
 
         .region-tag {
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 800;
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 5px;
             text-transform: uppercase;
             background-color: var(--pal-obsidian);
@@ -724,52 +703,38 @@
             border: 1px solid var(--pal-slate);
         }
 
-        .region-tag.kalimantan {
-            background-color: var(--pal-midnight);
-            color: var(--pal-mist);
-            border-color: var(--pal-slate);
-        }
-
-        .region-tag.depok {
-            background-color: var(--pal-charcoal);
-            color: var(--pal-cloud);
-            border-color: var(--pal-mist);
-        }
-
         .station-heading {
-            font-size: 1.55rem;
+            font-size: 1.45rem;
             font-weight: 800;
             color: var(--pal-cloud);
             line-height: 1.2;
         }
 
         .station-sub {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: var(--pal-mist);
-            margin-top: 4px;
+            margin-top: 3px;
         }
 
         .timestamp-box {
             text-align: right;
-            border-radius: 9px;
-            padding: 8px 12px;
-            font-size: 0.72rem;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.7rem;
             color: var(--text-muted);
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
         }
 
-        /* IN-PANEL DANGER ALERT BOX (SOLID SURFACE, NO GRADIENT) */
+        /* IN-PANEL DANGER ALERT BOX */
         .alert-banner {
             display: none;
             flex-direction: column;
-            gap: 10px;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
+            gap: 8px;
+            border-radius: 11px;
+            padding: 13px 14px;
+            margin-bottom: 14px;
             color: #ffffff;
-            position: relative;
-            overflow: hidden;
         }
 
         .alert-banner.is-visible {
@@ -779,25 +744,25 @@
         .alert-banner.alert-sensitive {
             background-color: var(--aqi-sensitive-surface);
             border: 2px solid var(--aqi-sensitive);
-            animation: alertSlideIn 0.38s var(--ease-fluid) both, pulseAmberGlow 2.2s ease-in-out infinite;
+            animation: pulseAmberGlow 2.2s ease-in-out infinite;
         }
 
         .alert-banner.alert-unhealthy {
             background-color: var(--aqi-unhealthy-surface);
             border: 2px solid var(--aqi-unhealthy);
-            animation: alertSlideIn 0.38s var(--ease-fluid) both, pulseCrimsonGlow 1.35s ease-in-out infinite;
+            animation: pulseCrimsonGlow 1.35s ease-in-out infinite;
         }
 
         .alert-top-header {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .alert-icon-wrap {
-            width: 38px;
-            height: 38px;
-            border-radius: 9px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             background-color: rgba(6, 20, 27, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.45);
             color: #ffffff;
@@ -811,53 +776,46 @@
             display: inline-block;
             background-color: #ffffff;
             color: var(--pal-obsidian);
-            font-size: 0.66rem;
+            font-size: 0.64rem;
             font-weight: 800;
-            padding: 2px 7px;
+            padding: 1px 6px;
             border-radius: 4px;
             text-transform: uppercase;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         .alert-content-title {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 800;
             color: #ffffff;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
         }
 
         .alert-content-desc {
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             color: rgba(255, 255, 255, 0.95);
-            line-height: 1.5;
+            line-height: 1.45;
             background-color: rgba(6, 20, 27, 0.38);
-            padding: 10px 12px;
-            border-radius: 8px;
+            padding: 8px 10px;
+            border-radius: 7px;
             border: 1px solid rgba(255, 255, 255, 0.22);
         }
 
-        @keyframes alertSlideIn {
-            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
         @keyframes pulseAmberGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(249, 132, 74, 0.25); }
-            50% { box-shadow: 0 0 26px 4px rgba(249, 132, 74, 0.52); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(249, 132, 74, 0.22); }
+            50% { box-shadow: 0 0 20px 3px rgba(249, 132, 74, 0.48); }
         }
 
         @keyframes pulseCrimsonGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.35); }
-            50% { box-shadow: 0 0 32px 6px rgba(230, 57, 70, 0.64); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.30); }
+            50% { box-shadow: 0 0 24px 4px rgba(230, 57, 70, 0.60); }
         }
 
         /* AQI HERO CARD */
         .aqi-hero {
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 16px;
-            transition: border-color 0.4s var(--ease-fluid), box-shadow 0.4s var(--ease-fluid);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
         }
 
         .aqi-hero.hero-sensitive {
@@ -875,27 +833,26 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: 10px;
+            margin-bottom: 12px;
         }
 
         .aqi-number-group {
             display: flex;
             align-items: baseline;
-            gap: 10px;
+            gap: 8px;
         }
 
         .aqi-number {
-            font-size: 3.75rem;
+            font-size: 3.4rem;
             font-weight: 800;
             line-height: 1;
             color: var(--pal-cloud);
             font-variant-numeric: tabular-nums;
-            transition: color 0.35s var(--ease-fluid);
         }
 
         .aqi-unit {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: var(--pal-mist);
         }
@@ -903,120 +860,88 @@
         .aqi-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 0.8rem;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 0.76rem;
             font-weight: 800;
             color: var(--pal-obsidian);
             background-color: var(--pal-cloud);
             text-transform: uppercase;
-            transition: background-color 0.35s var(--ease-fluid), color 0.35s var(--ease-fluid);
         }
 
         .aqi-scale-bar {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 6px;
-            height: 8px;
-            margin-bottom: 8px;
+            height: 7px;
+            margin-bottom: 6px;
         }
 
         .scale-seg {
-            border-radius: 4px;
+            border-radius: 3px;
             opacity: 0.24;
-            transform: scaleY(0.85);
-            transition: opacity 0.35s var(--ease-fluid), transform 0.35s var(--ease-fluid);
         }
 
         .scale-seg.active-seg {
             opacity: 1;
-            transform: scaleY(1.18);
         }
 
         .aqi-scale-labels {
             display: flex;
             justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 4px;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             color: var(--pal-mist);
         }
 
         /* ADVISORY CARD */
         .advisory-card {
             border-left: 4px solid var(--pal-cloud);
-            border-radius: 10px;
-            padding: 14px 16px;
-            margin-bottom: 16px;
-            transition: border-left-color 0.35s var(--ease-fluid);
-        }
-
-        .advisory-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 6px;
+            border-radius: 9px;
+            padding: 11px 14px;
+            margin-bottom: 14px;
         }
 
         .advisory-label {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 800;
             color: var(--pal-cloud);
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .fog-density-pill {
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: var(--pal-cloud);
-            background-color: var(--pal-charcoal);
-            border: 1px solid var(--pal-slate);
-            padding: 2px 9px;
-            border-radius: 5px;
+            letter-spacing: 0.04em;
+            margin-bottom: 4px;
         }
 
         .advisory-text {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: var(--pal-mist);
-            line-height: 1.55;
+            line-height: 1.45;
         }
 
         /* METRICS GRID */
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
+            gap: 9px;
+            margin-bottom: 16px;
         }
 
         .metric-card {
-            border-radius: 10px;
-            padding: 12px 14px;
-            transition: transform 0.25s var(--ease-fluid), border-color 0.25s var(--ease-fluid);
-        }
-
-        .metric-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--pal-mist);
+            border-radius: 9px;
+            padding: 10px 12px;
         }
 
         .metric-label {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 0.72rem;
+            gap: 5px;
+            font-size: 0.68rem;
             color: var(--pal-mist);
             text-transform: uppercase;
             font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
 
         .metric-value {
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 800;
             color: var(--pal-cloud);
             font-variant-numeric: tabular-nums;
@@ -1027,47 +952,35 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .history-title {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 800;
             color: var(--pal-cloud);
             text-transform: uppercase;
         }
 
         .history-sub {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--pal-mist);
         }
 
         .history-list {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 7px;
         }
 
         .history-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-radius: 9px;
-            padding: 10px 14px;
-            font-size: 0.8rem;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 0.78rem;
             font-variant-numeric: tabular-nums;
-            transition: transform 0.2s var(--ease-fluid), border-color 0.2s var(--ease-fluid);
-            animation: rowFadeIn 0.35s var(--ease-fluid) both;
-        }
-
-        .history-row:hover {
-            transform: translateX(3px);
-            border-color: var(--pal-slate);
-        }
-
-        @keyframes rowFadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         .hist-time {
@@ -1077,17 +990,17 @@
         .hist-metrics {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .hist-pm {
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 0.72rem;
         }
 
         .hist-aqi {
             font-weight: 800;
-            min-width: 72px;
+            min-width: 68px;
             text-align: right;
         }
 
@@ -1095,12 +1008,6 @@
         .is-loading .aqi-number,
         .is-loading .metric-value {
             opacity: 0.45;
-            animation: skeletonPulse 1.1s ease-in-out infinite alternate;
-        }
-
-        @keyframes skeletonPulse {
-            from { opacity: 0.3; }
-            to { opacity: 0.75; }
         }
 
         /* INFO TAB */
@@ -1108,13 +1015,12 @@
             display: none;
             max-width: 860px;
             margin: 0 auto;
-            animation: pageReveal 0.45s var(--ease-fluid) both;
         }
 
         .info-stack {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 16px;
         }
 
         .group-header {
@@ -1123,45 +1029,40 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .group-pill {
             background-color: var(--pal-cloud);
             color: var(--pal-obsidian);
             font-weight: 800;
-            font-size: 0.8rem;
-            padding: 5px 14px;
-            border-radius: 7px;
+            font-size: 0.78rem;
+            padding: 4px 12px;
+            border-radius: 6px;
         }
 
         .member-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
+            gap: 10px;
         }
 
         .member-card {
             border-left: 3px solid var(--pal-cloud);
-            border-radius: 10px;
-            padding: 14px 16px;
-            transition: transform 0.22s var(--ease-fluid);
-        }
-
-        .member-card:hover {
-            transform: translateY(-2px);
+            border-radius: 9px;
+            padding: 11px 14px;
         }
 
         .member-index {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: var(--pal-mist);
             text-transform: uppercase;
             font-weight: 700;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         .member-name {
-            font-size: 1.05rem;
+            font-size: 1rem;
             font-weight: 800;
             color: var(--pal-cloud);
         }
@@ -1169,25 +1070,25 @@
         .credit-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            margin-top: 12px;
+            gap: 9px;
+            margin-top: 10px;
         }
 
         .credit-item {
             border-left: 3px solid var(--pal-mist);
-            border-radius: 10px;
-            padding: 14px 16px;
+            border-radius: 9px;
+            padding: 12px 14px;
         }
 
         .credit-name {
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             font-weight: 700;
             color: var(--pal-cloud);
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
 
         .credit-desc {
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             color: var(--pal-mist);
         }
 
@@ -1196,8 +1097,8 @@
             align-items: center;
             gap: 6px;
             min-height: 44px;
-            margin-top: 4px;
-            font-size: 0.75rem;
+            margin-top: 2px;
+            font-size: 0.74rem;
             color: var(--pal-cloud);
             text-decoration: none;
             font-weight: 700;
@@ -1208,81 +1109,317 @@
         }
 
         /* =========================================================
-           MOBILE & TABLET RESPONSIVE
+           MOBILE ULTRA-COMPACT ZERO-SCROLL MODE (<= 768PX)
            ========================================================= */
-        @media (max-width: 980px) {
+        @media (max-width: 980px) and (min-width: 769px) {
             .dashboard-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
             body {
-                padding: 12px 10px 36px;
+                padding: 8px 8px 10px;
+                justify-content: flex-start;
             }
 
+            /* Disable backdrop blur on mobile for 60fps performance */
+            .liquid-glass,
+            .liquid-glass-elevated {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                background-color: var(--pal-midnight);
+            }
+
+            .liquid-glass-elevated {
+                background-color: #162836;
+            }
+
+            /* Compact Topbar */
             .topbar {
-                padding: 12px 14px;
+                padding: 6px 10px;
+                margin-bottom: 8px;
+                border-radius: 11px;
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+
+            .brand-icon {
+                width: 32px;
+                height: 32px;
+                border-radius: 7px;
+            }
+
+            .brand-icon svg {
+                width: 17px;
+                height: 17px;
             }
 
             .brand-title {
-                font-size: 1rem;
+                font-size: 0.88rem;
             }
 
-            .nav-tabs {
-                width: 100%;
-            }
-
-            .tab-btn {
-                flex: 1;
-            }
-
-            .panel {
-                padding: 14px;
-                border-radius: 14px;
-            }
-
-            .col-id,
-            .col-wilayah {
+            .brand-subtitle {
                 display: none;
             }
 
-            .mobile-subregion {
-                display: block;
+            .nav-tabs {
+                padding: 3px;
+                gap: 8px;
             }
 
-            td, thead th {
-                padding: 10px 8px;
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 0.72rem;
+                gap: 5px;
+            }
+
+            .tab-btn svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            /* Show Compact Mobile Station Bar, Hide Tall Desktop Station Panel */
+            .mobile-station-bar {
+                display: flex;
+            }
+
+            .desktop-stations-panel {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            /* Compact Global Hazard Bar on Mobile */
+            .global-hazard-bar {
+                padding: 8px 10px;
+                margin-bottom: 8px;
+                border-radius: 10px;
+                gap: 6px;
+            }
+
+            .beacon-ring {
+                width: 30px;
+                height: 30px;
+            }
+
+            .beacon-ring svg {
+                width: 17px;
+                height: 17px;
+            }
+
+            .global-hazard-msg {
+                font-size: 0.74rem;
+                line-height: 1.25;
+            }
+
+            .hazard-action-chips {
+                display: none;
+            }
+
+            /* Compact Detail Panel */
+            .panel {
+                padding: 11px 12px;
+                border-radius: 12px;
             }
 
             .detail-meta {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .timestamp-box {
-                text-align: left;
-                display: flex;
-                justify-content: space-between;
+                margin-bottom: 8px;
+                padding-bottom: 8px;
                 align-items: center;
             }
 
+            .station-kicker {
+                display: none;
+            }
+
+            .station-kicker-row {
+                margin-bottom: 2px;
+            }
+
             .station-heading {
-                font-size: 1.35rem;
+                font-size: 1.08rem;
+            }
+
+            .station-sub {
+                font-size: 0.7rem;
+                margin-top: 1px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 210px;
+            }
+
+            .timestamp-box {
+                padding: 4px 8px;
+                font-size: 0.64rem;
+            }
+
+            /* Compact In-Panel Alert */
+            .alert-banner {
+                padding: 8px 10px;
+                margin-bottom: 8px;
+                gap: 5px;
+            }
+
+            .alert-icon-wrap {
+                width: 28px;
+                height: 28px;
+            }
+
+            .alert-icon-wrap svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .alert-content-title {
+                font-size: 0.74rem;
+            }
+
+            .alert-content-desc {
+                font-size: 0.68rem;
+                padding: 5px 8px;
+                line-height: 1.35;
+            }
+
+            /* Compact AQI Hero */
+            .aqi-hero {
+                padding: 10px 12px;
+                margin-bottom: 8px;
+                border-radius: 10px;
+            }
+
+            .aqi-top-row {
+                margin-bottom: 8px;
+                flex-wrap: nowrap;
             }
 
             .aqi-number {
-                font-size: 3.1rem;
+                font-size: 2.35rem;
             }
 
-            .member-grid {
-                grid-template-columns: 1fr;
+            .aqi-unit {
+                font-size: 0.72rem;
             }
-        }
 
-        @media (max-width: 360px) {
+            .aqi-badge {
+                padding: 5px 9px;
+                font-size: 0.68rem;
+            }
+
+            .aqi-scale-bar {
+                height: 5px;
+                margin-bottom: 4px;
+            }
+
+            .aqi-scale-labels {
+                font-size: 0.6rem;
+            }
+
+            /* Compact Advisory */
+            .advisory-card {
+                padding: 8px 10px;
+                margin-bottom: 8px;
+            }
+
+            .advisory-label {
+                font-size: 0.64rem;
+                margin-bottom: 2px;
+            }
+
+            .advisory-text {
+                font-size: 0.71rem;
+                line-height: 1.35;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            /* 4-Column Compact Metrics Row */
             .metrics-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+                margin-bottom: 10px;
+            }
+
+            .metric-card {
+                padding: 7px 6px;
+                border-radius: 8px;
+                text-align: center;
+            }
+
+            .metric-label {
+                justify-content: center;
+                font-size: 0.58rem;
+                margin-bottom: 2px;
+            }
+
+            .metric-label svg {
+                display: none;
+            }
+
+            .metric-value {
+                font-size: 0.8rem;
+            }
+
+            /* 2x2 Compact History Grid */
+            .history-header {
+                margin-bottom: 5px;
+            }
+
+            .history-title {
+                font-size: 0.7rem;
+            }
+
+            .history-sub {
+                font-size: 0.64rem;
+            }
+
+            .history-list {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .history-row {
+                padding: 6px 8px;
+                font-size: 0.68rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+
+            .hist-metrics {
+                width: 100%;
+                justify-content: space-between;
+                gap: 4px;
+            }
+
+            .hist-pm {
+                font-size: 0.64rem;
+            }
+
+            .hist-aqi {
+                min-width: auto;
+                font-size: 0.7rem;
+            }
+
+            /* Info Tab Compact on Mobile */
+            .member-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .member-card {
+                padding: 8px 10px;
+            }
+
+            .member-name {
+                font-size: 0.88rem;
             }
         }
 
@@ -1291,30 +1428,21 @@
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- ATMOSPHERIC REALISTIC FOG BACKGROUND -->
-    <div class="fog-stage" id="fogStage" aria-hidden="true">
-        <div class="fog-layer fog-layer-1"></div>
-        <div class="fog-layer fog-layer-2"></div>
-        <div class="fog-layer fog-layer-3"></div>
-        <div class="fog-texture"></div>
-    </div>
-
     <!-- PERIMETER HAZARD VIGNETTE (ACTIVE WHEN AQI >= 101) -->
     <div class="hazard-vignette" id="hazardVignette" aria-hidden="true"></div>
 
     <div class="container">
-        <!-- NAVIGATION BAR (CLEAN LIQUID GLASS, NO BUTTON GRADIENTS) -->
+        <!-- NAVIGATION BAR -->
         <header class="topbar liquid-glass liquid-glass-elevated">
             <div class="brand">
                 <div class="brand-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
                         <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
                         <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
@@ -1328,7 +1456,7 @@
 
             <nav class="nav-tabs" role="tablist" aria-label="Navigasi Halaman">
                 <button class="tab-btn active" id="btnTabDashboard" role="tab" aria-selected="true" onclick="switchTab('dashboard')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="7" height="7" rx="1"/>
                         <rect x="14" y="3" width="7" height="7" rx="1"/>
                         <rect x="14" y="14" width="7" height="7" rx="1"/>
@@ -1337,7 +1465,7 @@
                     Dashboard
                 </button>
                 <button class="tab-btn" id="btnTabInfo" role="tab" aria-selected="false" onclick="switchTab('info')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"/>
                         <path d="M12 16v-4"/>
                         <path d="M12 8h.01"/>
@@ -1351,7 +1479,7 @@
         <div class="global-hazard-bar" id="globalHazardBar" role="alert" aria-live="assertive">
             <div class="global-hazard-left">
                 <div class="beacon-ring" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
                         <path d="M12 9v4"/>
                         <path d="M12 17h.01"/>
@@ -1368,11 +1496,39 @@
             </div>
         </div>
 
+        <!-- MOBILE COMPACT STATION CONTROL BAR (ZERO-SCROLL SWITCHER) -->
+        <section class="mobile-station-bar liquid-glass" id="mobileStationBar" aria-label="Pemilih Stasiun Mobile">
+            <div class="mobile-region-row" role="group" aria-label="Filter Area Mobile">
+                <button type="button" class="mob-reg-btn active" id="mobRegAll" onclick="setRegionFilter('ALL')">Semua</button>
+                <button type="button" class="mob-reg-btn" id="mobRegSukabumi" onclick="setRegionFilter('Sukabumi')">Sukabumi</button>
+                <button type="button" class="mob-reg-btn" id="mobRegKalimantan" onclick="setRegionFilter('Kalimantan')">Kalimantan</button>
+                <button type="button" class="mob-reg-btn" id="mobRegDepok" onclick="setRegionFilter('Depok')">Depok</button>
+            </div>
+            <div class="mobile-picker-row">
+                <button type="button" class="mob-step-btn" onclick="stepStation(-1)" aria-label="Stasiun Sebelumnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+                <select class="mob-select mob-station-select" id="mobileStationSelect" aria-label="Pilih Stasiun" onchange="fetchData(this.value)"></select>
+                <select class="mob-select mob-status-select" id="mobileStatusSelect" aria-label="Filter Status" onchange="setStatusFilter(this.value)">
+                    <option value="ALL">Semua</option>
+                    <option value="Aktif">Aktif</option>
+                    <option value="Tidak Aktif">Off</option>
+                </select>
+                <button type="button" class="mob-step-btn" onclick="stepStation(1)" aria-label="Stasiun Berikutnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
         <!-- DASHBOARD TELEMETRI -->
         <main class="dashboard-grid" id="tabDashboard">
             
-            <!-- PANEL KIRI: DAFTAR STASIUN -->
-            <section class="panel liquid-glass" aria-labelledby="headingStations">
+            <!-- PANEL KIRI: DAFTAR STASIUN (DESKTOP) -->
+            <section class="panel liquid-glass desktop-stations-panel" aria-labelledby="headingStations">
                 <div class="panel-header">
                     <div class="panel-title-group">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pal-cloud)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1404,9 +1560,9 @@
                     <table>
                         <thead>
                             <tr>
-                                <th class="col-id">ID</th>
+                                <th>ID</th>
                                 <th>Stasiun</th>
-                                <th class="col-wilayah">Wilayah</th>
+                                <th>Wilayah</th>
                                 <th>Status</th>
                                 <th>Aksi</th>
                             </tr>
@@ -1441,7 +1597,7 @@
                 <div class="alert-banner" id="alertBanner" role="alert">
                     <div class="alert-top-header">
                         <div class="alert-icon-wrap" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
                                 <path d="M12 9v4"/>
                                 <path d="M12 17h.01"/>
@@ -1481,12 +1637,9 @@
                     </div>
                 </div>
 
-                <!-- REKOMENDASI AKTIVITAS & DENSITAS KABUT -->
+                <!-- REKOMENDASI AKTIVITAS -->
                 <div class="advisory-card glass-subcard" id="advisoryBox">
-                    <div class="advisory-header">
-                        <span class="advisory-label" id="advisoryTitle">Rekomendasi Aktivitas</span>
-                        <span class="fog-density-pill" id="fogDensityLabel">Kabut: Tipis</span>
-                    </div>
+                    <div class="advisory-label" id="advisoryTitle">Rekomendasi Aktivitas</div>
                     <p class="advisory-text" id="overviewText">Memuat analisis kualitas udara...</p>
                 </div>
 
@@ -1494,37 +1647,37 @@
                 <div class="metrics-grid">
                     <div class="metric-card glass-subcard">
                         <div class="metric-label">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pal-cloud)" stroke-width="2.2" aria-hidden="true">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--pal-cloud)" stroke-width="2.2" aria-hidden="true">
                                 <circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/>
                             </svg>
-                            Kadar PM2.5
+                            PM2.5
                         </div>
                         <div class="metric-value" id="pm25Value">-- µg/m³</div>
                     </div>
                     <div class="metric-card glass-subcard">
                         <div class="metric-label">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pal-mist)" stroke-width="2.2" aria-hidden="true">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--pal-mist)" stroke-width="2.2" aria-hidden="true">
                                 <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
                             </svg>
-                            Suhu Udara
+                            Suhu
                         </div>
                         <div class="metric-value" id="tempValue">-- °C</div>
                     </div>
                     <div class="metric-card glass-subcard">
                         <div class="metric-label">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pal-cloud)" stroke-width="2.2" aria-hidden="true">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--pal-cloud)" stroke-width="2.2" aria-hidden="true">
                                 <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
                             </svg>
-                            Kelembapan
+                            Lembap
                         </div>
                         <div class="metric-value" id="humidValue">-- %</div>
                     </div>
                     <div class="metric-card glass-subcard">
                         <div class="metric-label">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pal-mist)" stroke-width="2.2" aria-hidden="true">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--pal-mist)" stroke-width="2.2" aria-hidden="true">
                                 <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/>
                             </svg>
-                            ID Stasiun
+                            Stasiun
                         </div>
                         <div class="metric-value" id="stationId">#--</div>
                     </div>
@@ -1586,7 +1739,7 @@
                         <span class="count-badge">Auto-Sync 1 Jam</span>
                     </div>
 
-                    <p style="font-size: 0.82rem; color: var(--pal-mist); margin-bottom: 12px;">
+                    <p style="font-size: 0.78rem; color: var(--pal-mist); margin-bottom: 10px;">
                         Seluruh parameter kualitas udara dan cuaca untuk area Sukabumi, Kalimantan, dan Depok diambil secara berkala setiap 1 jam dan disimpan ke dalam database relasional <strong style="color: var(--pal-cloud);">MySQL (air_quality)</strong> menggunakan layanan API terbuka berikut:
                     </p>
 
@@ -1596,7 +1749,7 @@
                             <div class="credit-desc">Menyediakan data konsentrasi partikel halus (PM2.5) serta indeks kualitas udara standar Amerika Serikat (US AQI) per jam.</div>
                             <a class="credit-link" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">
                                 open-meteo.com/en/docs/air-quality-api
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                     <path d="M7 17L17 7"/><path d="M7 7h10v10"/>
                                 </svg>
                             </a>
@@ -1607,7 +1760,7 @@
                             <div class="credit-desc">Menyediakan data meteorologi lokal mencakup suhu udara (°C) dan kelembapan relatif (%) berdasarkan koordinat wilayah.</div>
                             <a class="credit-link" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">
                                 open-meteo.com/en/docs
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                     <path d="M7 17L17 7"/><path d="M7 7h10v10"/>
                                 </svg>
                             </a>
@@ -1622,16 +1775,17 @@
     <script>
         // --- STATE APLIKASI ---
         let allStations = [];
+        let filteredStations = [];
         let activeStationId = null;
         let currentRegionFilter = 'ALL';
         let currentStatusFilter = 'ALL';
-        let lastRenderedAqi = 0;
         const INTERVAL_1_JAM = 60 * 60 * 1000;
 
         // --- DOM ELEMENTS ---
-        const rootEl = document.documentElement;
         const tbody = document.getElementById('locationTableBody');
         const stationCountBadge = document.getElementById('stationCountBadge');
+        const mobileStationSelect = document.getElementById('mobileStationSelect');
+        const mobileStatusSelect = document.getElementById('mobileStatusSelect');
         const detailPanel = document.getElementById('detailPanel');
         const hazardVignetteEl = document.getElementById('hazardVignette');
         const globalHazardBarEl = document.getElementById('globalHazardBar');
@@ -1652,7 +1806,6 @@
         const categoryBadgeEl = document.getElementById('categoryBadge');
         const advisoryBoxEl = document.getElementById('advisoryBox');
         const advisoryTitleEl = document.getElementById('advisoryTitle');
-        const fogDensityLabelEl = document.getElementById('fogDensityLabel');
         const overviewTextEl = document.getElementById('overviewText');
         const pm25ValueEl = document.getElementById('pm25Value');
         const tempValueEl = document.getElementById('tempValue');
@@ -1660,70 +1813,18 @@
         const stationIdEl = document.getElementById('stationId');
         const historyContainer = document.getElementById('historyContainer');
 
-        // --- KONTROL KABUT REALISTIS BERDASARKAN AQI ---
-        function updateAtmosphericFog(aqi, isInactive = false) {
-            if (isInactive) {
-                rootEl.style.setProperty('--fog-density', '0.14');
-                rootEl.style.setProperty('--fog-color-primary', 'rgba(155, 168, 171, 0.22)');
-                rootEl.style.setProperty('--fog-color-secondary', 'rgba(74, 92, 106, 0.18)');
-                fogDensityLabelEl.innerText = 'Kabut: Siaga';
-                return;
-            }
-
-            // Semakin tinggi AQI, semakin pekat kabut (0.16 hingga 0.95)
-            const normalized = Math.min(Math.max(aqi / 185, 0), 1);
-            const density = (0.16 + normalized * 0.79).toFixed(2);
-            rootEl.style.setProperty('--fog-density', density);
-
-            if (aqi <= 50) {
-                rootEl.style.setProperty('--fog-color-primary', 'rgba(204, 208, 207, 0.24)');
-                rootEl.style.setProperty('--fog-color-secondary', 'rgba(155, 168, 171, 0.22)');
-                fogDensityLabelEl.innerText = 'Kabut: Tipis & Bersih';
-            } else if (aqi <= 100) {
-                rootEl.style.setProperty('--fog-color-primary', 'rgba(244, 211, 94, 0.30)');
-                rootEl.style.setProperty('--fog-color-secondary', 'rgba(155, 168, 171, 0.32)');
-                fogDensityLabelEl.innerText = 'Kabut: Sedang';
-            } else if (aqi <= 150) {
-                rootEl.style.setProperty('--fog-color-primary', 'rgba(249, 132, 74, 0.46)');
-                rootEl.style.setProperty('--fog-color-secondary', 'rgba(74, 92, 106, 0.42)');
-                fogDensityLabelEl.innerText = 'Kabut Polusi: Tebal';
-            } else {
-                rootEl.style.setProperty('--fog-color-primary', 'rgba(230, 57, 70, 0.54)');
-                rootEl.style.setProperty('--fog-color-secondary', 'rgba(249, 132, 74, 0.44)');
-                fogDensityLabelEl.innerText = 'Kabut Polusi: Sangat Pekat';
-            }
-        }
-
-        // --- ANIMASI ANGKA AQI FLUID ---
-        function animateAqiCounter(targetValue) {
-            const startValue = Number.isFinite(lastRenderedAqi) ? lastRenderedAqi : 0;
-            const duration = 520;
-            const startTime = performance.now();
-
-            function step(now) {
-                const progress = Math.min((now - startTime) / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const current = Math.round(startValue + (targetValue - startValue) * eased);
-                aqiValueEl.innerText = current;
-                if (progress < 1) {
-                    requestAnimationFrame(step);
-                } else {
-                    lastRenderedAqi = targetValue;
-                }
-            }
-            requestAnimationFrame(step);
-        }
-
         // --- NAVIGASI TAB ---
         function switchTab(tab) {
             const tabDashboard = document.getElementById('tabDashboard');
             const tabInfo = document.getElementById('tabInfo');
+            const mobileStationBar = document.getElementById('mobileStationBar');
             const btnDashboard = document.getElementById('btnTabDashboard');
             const btnInfo = document.getElementById('btnTabInfo');
 
             if (tab === 'dashboard') {
                 tabDashboard.style.display = 'grid';
                 tabInfo.style.display = 'none';
+                mobileStationBar.style.display = '';
                 btnDashboard.classList.add('active');
                 btnDashboard.setAttribute('aria-selected', 'true');
                 btnInfo.classList.remove('active');
@@ -1731,6 +1832,7 @@
             } else {
                 tabDashboard.style.display = 'none';
                 tabInfo.style.display = 'block';
+                mobileStationBar.style.display = 'none';
                 btnDashboard.classList.remove('active');
                 btnDashboard.setAttribute('aria-selected', 'false');
                 btnInfo.classList.add('active');
@@ -1741,38 +1843,98 @@
         // --- FILTER AREA & STATUS ---
         function setRegionFilter(region) {
             currentRegionFilter = region;
+
+            // Desktop pills
             document.getElementById('regAll').classList.toggle('region-active', region === 'ALL');
             document.getElementById('regSukabumi').classList.toggle('region-active', region === 'Sukabumi');
             document.getElementById('regKalimantan').classList.toggle('region-active', region === 'Kalimantan');
             document.getElementById('regDepok').classList.toggle('region-active', region === 'Depok');
-            applyFilters();
+
+            // Mobile pills
+            document.getElementById('mobRegAll').classList.toggle('active', region === 'ALL');
+            document.getElementById('mobRegSukabumi').classList.toggle('active', region === 'Sukabumi');
+            document.getElementById('mobRegKalimantan').classList.toggle('active', region === 'Kalimantan');
+            document.getElementById('mobRegDepok').classList.toggle('active', region === 'Depok');
+
+            applyFilters(true);
         }
 
         function setStatusFilter(status) {
             currentStatusFilter = status;
+
+            // Desktop pills
             document.getElementById('filterAll').classList.toggle('active', status === 'ALL');
             document.getElementById('filterAktif').classList.toggle('active', status === 'Aktif');
             document.getElementById('filterNonaktif').classList.toggle('active', status === 'Tidak Aktif');
-            applyFilters();
+
+            // Sync mobile status dropdown
+            if (mobileStatusSelect.value !== status) {
+                mobileStatusSelect.value = status;
+            }
+
+            applyFilters(true);
         }
 
-        function applyFilters() {
-            const filtered = allStations.filter(loc => {
+        function applyFilters(autoSelectFirstIfMissing = false) {
+            filteredStations = allStations.filter(loc => {
                 const locRegion = loc.region || 'Sukabumi';
                 const matchRegion = currentRegionFilter === 'ALL' || locRegion === currentRegionFilter;
                 const matchStatus = currentStatusFilter === 'ALL' || loc.status === currentStatusFilter;
                 return matchRegion && matchStatus;
             });
-            renderStationTable(filtered);
+
+            renderStationTable(filteredStations);
+            renderMobileDropdown(filteredStations);
+
+            // Jika stasiun aktif tidak termasuk dalam hasil filter, otomatis pilih item pertama hasil filter
+            if (autoSelectFirstIfMissing && filteredStations.length > 0) {
+                const stillExists = filteredStations.some(s => Number(s.id_lokasi) === Number(activeStationId));
+                if (!stillExists) {
+                    fetchData(filteredStations[0].id_lokasi);
+                }
+            }
         }
 
-        // --- RENDER TABEL STASIUN ---
+        // --- RENDER DROPDOWN STASIUN MOBILE ---
+        function renderMobileDropdown(stations) {
+            mobileStationSelect.innerHTML = '';
+            if (stations.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Tidak ada stasiun cocok';
+                mobileStationSelect.appendChild(opt);
+                return;
+            }
+
+            stations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc.id_lokasi;
+                const statusBadge = loc.status === 'Aktif' ? '' : ' [OFF]';
+                opt.textContent = `#${String(loc.id_lokasi).padStart(2, '0')} ${loc.nama_stasiun}${statusBadge}`;
+                if (Number(loc.id_lokasi) === Number(activeStationId)) {
+                    opt.selected = true;
+                }
+                mobileStationSelect.appendChild(opt);
+            });
+        }
+
+        // --- STEP PREV / NEXT STASIUN PADA MOBILE ---
+        function stepStation(delta) {
+            if (filteredStations.length === 0) return;
+            const currentIndex = filteredStations.findIndex(s => Number(s.id_lokasi) === Number(activeStationId));
+            const nextIndex = currentIndex === -1
+                ? 0
+                : (currentIndex + delta + filteredStations.length) % filteredStations.length;
+            fetchData(filteredStations[nextIndex].id_lokasi);
+        }
+
+        // --- RENDER TABEL STASIUN (DESKTOP) ---
         function renderStationTable(stations) {
             stationCountBadge.innerText = `${stations.length} Stasiun`;
             tbody.innerHTML = '';
 
             if (stations.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Tidak ada stasiun yang cocok.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 18px;">Tidak ada stasiun yang cocok.</td></tr>';
                 return;
             }
 
@@ -1783,7 +1945,6 @@
 
                 let headerClass = '';
                 if (regName === 'Kalimantan') headerClass = 'kalimantan-header';
-                else if (regName === 'Depok') headerClass = 'depok-header';
 
                 const divRow = document.createElement('tr');
                 divRow.className = `region-divider-row ${headerClass}`;
@@ -1795,33 +1956,26 @@
                     const isAktif = loc.status === 'Aktif';
                     const statusClass = isAktif ? 'status-aktif' : 'status-nonaktif';
                     const statusIcon = isAktif
-                        ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>`
-                        : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/></svg>`;
+                        ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>`
+                        : `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/></svg>`;
 
                     const tr = document.createElement('tr');
                     tr.className = 'station-row';
                     tr.tabIndex = 0;
                     if (isSelected) tr.classList.add('selected-row');
 
-                    const handleSelect = () => {
-                        fetchData(loc.id_lokasi, true);
-                    };
-
-                    tr.onclick = handleSelect;
+                    tr.onclick = () => fetchData(loc.id_lokasi);
                     tr.onkeydown = (e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            handleSelect();
+                            fetchData(loc.id_lokasi);
                         }
                     };
 
                     tr.innerHTML = `
-                        <td class="td-id col-id">#${String(loc.id_lokasi).padStart(2, '0')}</td>
-                        <td class="td-station">
-                            ${loc.nama_stasiun}
-                            <span class="mobile-subregion">${loc.wilayah}</span>
-                        </td>
-                        <td class="col-wilayah">${loc.wilayah}</td>
+                        <td class="td-id">#${String(loc.id_lokasi).padStart(2, '0')}</td>
+                        <td class="td-station">${loc.nama_stasiun}</td>
+                        <td>${loc.wilayah}</td>
                         <td><span class="status-tag ${statusClass}">${statusIcon} ${loc.status}</span></td>
                         <td><button class="btn-view" type="button" aria-label="Lihat data ${loc.nama_stasiun}">${isSelected ? 'AKTIF' : 'LIHAT'}</button></td>
                     `;
@@ -1842,10 +1996,11 @@
                         if (!keepSelection || activeStationId === null) {
                             activeStationId = data[0].id_lokasi;
                         }
-                        applyFilters();
-                        fetchData(activeStationId, false);
+                        applyFilters(false);
+                        fetchData(activeStationId);
                     } else {
                         renderStationTable([]);
+                        renderMobileDropdown([]);
                     }
                 })
                 .catch(error => console.error('Error fetching lokasi:', error));
@@ -1860,17 +2015,14 @@
         }
 
         // --- 2. TARIK DATA PENGUKURAN & CUACA REAL-TIME ---
-        function fetchData(id_lokasi, scrollOnMobile = false) {
+        function fetchData(id_lokasi) {
+            if (!id_lokasi) return;
             activeStationId = id_lokasi;
-            applyFilters();
-
-            if (scrollOnMobile && window.innerWidth <= 980) {
-                detailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            applyFilters(false);
 
             const stationObj = allStations.find(s => Number(s.id_lokasi) === Number(id_lokasi));
             detailPanel.classList.add('is-loading');
-            stationFullNameEl.innerText = stationObj ? stationObj.nama_stasiun : "Mengambil data stasiun...";
+            stationFullNameEl.innerText = stationObj ? stationObj.nama_stasiun : "Mengambil data...";
 
             fetch(`api.php?action=get_data&id=${id_lokasi}`)
                 .then(response => response.json())
@@ -1879,9 +2031,6 @@
 
                     const reg = data.region || 'Sukabumi';
                     regionBadgeEl.innerText = `AREA ${reg.toUpperCase()}`;
-                    regionBadgeEl.classList.remove('kalimantan', 'depok');
-                    if (reg === 'Kalimantan') regionBadgeEl.classList.add('kalimantan');
-                    else if (reg === 'Depok') regionBadgeEl.classList.add('depok');
 
                     locationNameEl.innerText = data.wilayah.toUpperCase();
                     stationFullNameEl.innerText = stationObj ? stationObj.nama_stasiun : `Wilayah ${data.wilayah}`;
@@ -1892,27 +2041,24 @@
 
                     // KONDISI JIKA STASIUN NONAKTIF
                     if (data.status && data.status.toLowerCase() !== 'aktif') {
-                        updateAtmosphericFog(0, true);
-                        lastRenderedAqi = 0;
-
                         currentTimeEl.innerText = "NONAKTIF";
                         aqiValueEl.innerText = "OFF";
                         aqiValueEl.style.color = "var(--pal-mist)";
 
                         categoryBadgeEl.style.backgroundColor = "var(--aqi-unhealthy)";
                         categoryBadgeEl.style.color = "#ffffff";
-                        categoryBadgeEl.innerText = "SEDANG TIDAK AKTIF";
+                        categoryBadgeEl.innerText = "NONAKTIF";
 
                         advisoryBoxEl.style.borderLeftColor = "var(--aqi-unhealthy)";
                         advisoryTitleEl.style.color = "var(--aqi-unhealthy)";
                         advisoryTitleEl.innerText = "Status Stasiun Nonaktif";
-                        overviewTextEl.innerText = `Stasiun pemantauan di wilayah ${data.wilayah} (${reg}) sedang tidak aktif. Pengambilan data AQI dan cuaca dihentikan sementara hingga stasiun diaktifkan kembali di database.`;
+                        overviewTextEl.innerText = `Stasiun pemantauan di wilayah ${data.wilayah} (${reg}) sedang tidak aktif.`;
 
-                        pm25ValueEl.innerText = "-- µg/m³";
-                        tempValueEl.innerText = "-- °C";
-                        humidValueEl.innerText = "-- %";
+                        pm25ValueEl.innerText = "--";
+                        tempValueEl.innerText = "--";
+                        humidValueEl.innerText = "--";
 
-                        renderHistoryList(data.history, "Tidak ada pengukuran aktif saat stasiun nonaktif.");
+                        renderHistoryList(data.history, "Stasiun nonaktif.");
                         return;
                     }
 
@@ -1920,12 +2066,10 @@
                     currentTimeEl.innerText = data.live.waktu_pengukuran;
 
                     const aqi = Number(data.live.aqi);
-                    updateAtmosphericFog(aqi, false);
-                    animateAqiCounter(aqi);
-
-                    pm25ValueEl.innerText = `${data.live.pm25} µg/m³`;
-                    tempValueEl.innerText = `${data.suhu} °C`;
-                    humidValueEl.innerText = `${data.kelembapan} %`;
+                    aqiValueEl.innerText = aqi;
+                    pm25ValueEl.innerText = `${data.live.pm25} µg`;
+                    tempValueEl.innerText = `${data.suhu}°C`;
+                    humidValueEl.innerText = `${data.kelembapan}%`;
 
                     let statusColor, badgeTextColor, overview, activeSegId;
 
@@ -1933,55 +2077,53 @@
                         statusColor = 'var(--aqi-good)';
                         badgeTextColor = 'var(--pal-obsidian)';
                         activeSegId = 'segBaik';
-                        overview = `Udara di wilayah ${data.wilayah} (${reg}) tergolong bersih dan segar. Kondisi ideal untuk seluruh aktivitas luar ruangan.`;
+                        overview = `Udara di ${data.wilayah} (${reg}) bersih dan segar. Ideal untuk seluruh aktivitas luar ruangan.`;
                     } else if (aqi <= 100) {
                         statusColor = 'var(--aqi-moderate)';
                         badgeTextColor = 'var(--pal-obsidian)';
                         activeSegId = 'segSedang';
-                        overview = `Kualitas udara di ${data.wilayah} (${reg}) berada pada tingkat sedang. Aman bagi masyarakat umum, kelompok sensitif tetap disarankan memantau kondisi.`;
+                        overview = `Kualitas udara di ${data.wilayah} (${reg}) tingkat sedang. Kelompok sensitif disarankan memantau kondisi.`;
                     } else if (aqi <= 150) {
                         statusColor = 'var(--aqi-sensitive)';
                         badgeTextColor = 'var(--pal-obsidian)';
                         activeSegId = 'segSensitif';
-                        overview = `Tingkat polusi udara meningkat di ${data.wilayah} (${reg}). Penderita asma, anak-anak, dan lansia disarankan memakai masker di luar ruangan.`;
+                        overview = `Polusi udara meningkat di ${data.wilayah} (${reg}). Penderita asma, anak, dan lansia wajib memakai masker.`;
 
-                        // AKTIFKAN GLOBAL + IN-PANEL WARNING (KATEGORI SENSITIF)
                         globalHazardBarEl.classList.add('is-visible', 'hazard-sensitive');
                         globalHazardKickerEl.innerText = `WASPADA POLUSI • US AQI ${aqi}`;
                         globalHazardMsgEl.innerText = `Udara di ${data.wilayah} (${reg}) Tidak Sehat Bagi Kelompok Sensitif!`;
                         hazardActionChipsEl.innerHTML = `
-                            <span class="hazard-chip">Pakai Masker Medis/N95</span>
-                            <span class="hazard-chip">Batasi Aktivitas Anak & Lansia</span>
+                            <span class="hazard-chip">Pakai Masker N95</span>
+                            <span class="hazard-chip">Batasi Aktivitas Luar</span>
                         `;
 
                         alertBannerEl.classList.add('is-visible', 'alert-sensitive');
                         aqiHeroCardEl.classList.add('hero-sensitive');
                         hazardVignetteEl.classList.add('vignette-sensitive');
-                        alertSeverityPillEl.innerText = `PERINGATAN LEVEL SEDANG-TINGGI • AQI ${aqi}`;
+                        alertSeverityPillEl.innerText = `PERINGATAN • AQI ${aqi}`;
                         alertTitleEl.innerText = 'Tidak Sehat Bagi Kelompok Sensitif';
-                        alertDescEl.innerText = `Konsentrasi partikel polutan di ${data.wilayah} mencapai US AQI ${aqi}. Penderita gangguan pernapasan, ibu hamil, anak-anak, dan lansia wajib membatasi aktivitas di luar ruangan.`;
+                        alertDescEl.innerText = `Konsentrasi polutan di ${data.wilayah} mencapai US AQI ${aqi}. Batasi aktivitas di luar ruangan bagi anak-anak, lansia, dan penderita asma.`;
                     } else {
                         statusColor = 'var(--aqi-unhealthy)';
                         badgeTextColor = '#ffffff';
                         activeSegId = 'segBahaya';
-                        overview = `PERINGATAN BAHAYA: Kualitas udara di ${data.wilayah} (${reg}) tidak sehat. Hentikan aktivitas fisik berat di luar ruangan dan gunakan masker pelindung.`;
+                        overview = `PERINGATAN BAHAYA: Udara di ${data.wilayah} (${reg}) tidak sehat. Hentikan aktivitas luar ruangan dan pakai masker N95.`;
 
-                        // AKTIFKAN GLOBAL + IN-PANEL HIGH DANGER ALERT (KATEGORI TIDAK SEHAT)
                         globalHazardBarEl.classList.add('is-visible', 'hazard-unhealthy');
                         globalHazardKickerEl.innerText = `BAHAYA UDARA TIDAK SEHAT • US AQI ${aqi}`;
-                        globalHazardMsgEl.innerText = `PERINGATAN DARURAT: Polusi udara berbahaya terdeteksi di ${data.wilayah} (${reg})!`;
+                        globalHazardMsgEl.innerText = `PERINGATAN DARURAT: Polusi berbahaya di ${data.wilayah} (${reg})!`;
                         hazardActionChipsEl.innerHTML = `
                             <span class="hazard-chip">Wajib Masker N95</span>
-                            <span class="hazard-chip">Tutup Pintu & Ventilasi</span>
+                            <span class="hazard-chip">Tutup Ventilasi</span>
                             <span class="hazard-chip">Hindari Luar Ruangan</span>
                         `;
 
                         alertBannerEl.classList.add('is-visible', 'alert-unhealthy');
                         aqiHeroCardEl.classList.add('hero-unhealthy');
                         hazardVignetteEl.classList.add('vignette-unhealthy');
-                        alertSeverityPillEl.innerText = `BAHAYA TINGGI • US AQI ${aqi}`;
+                        alertSeverityPillEl.innerText = `BAHAYA TINGGI • AQI ${aqi}`;
                         alertTitleEl.innerText = 'Udara Berbahaya & Tidak Sehat';
-                        alertDescEl.innerText = `Indeks US AQI di ${data.wilayah} melonjak ke angka ${aqi} (Tidak Sehat). Semua warga berisiko mengalami iritasi saluran pernapasan—tetap berada di dalam ruangan dan aktifkan penyaring udara.`;
+                        alertDescEl.innerText = `Indeks US AQI di ${data.wilayah} mencapai ${aqi} (Tidak Sehat). Tetap berada di dalam ruangan dan tutup ventilasi udara luar.`;
                     }
 
                     document.getElementById(activeSegId).classList.add('active-seg');
@@ -1995,7 +2137,7 @@
                     advisoryTitleEl.innerText = "Rekomendasi Aktivitas";
                     overviewTextEl.innerText = overview;
 
-                    renderHistoryList(data.history, "Belum ada riwayat pengukuran sebelumnya.");
+                    renderHistoryList(data.history, "Belum ada riwayat.");
                 })
                 .catch(error => {
                     detailPanel.classList.remove('is-loading');
@@ -2008,7 +2150,7 @@
             if (!historyData || historyData.length === 0) {
                 historyContainer.innerHTML = `<div class="history-row glass-subcard"><span class="hist-time">${emptyMessage}</span></div>`;
             } else {
-                historyData.forEach((hist, index) => {
+                historyData.forEach(hist => {
                     const pastAqi = Number(hist.aqi);
                     let pastColor = 'var(--pal-cloud)';
                     if (pastAqi <= 50) pastColor = 'var(--aqi-good)';
@@ -2018,7 +2160,6 @@
 
                     const row = document.createElement('div');
                     row.className = 'history-row glass-subcard';
-                    row.style.animationDelay = `${index * 60}ms`;
                     row.innerHTML = `
                         <span class="hist-time">${hist.waktu_pengukuran}</span>
                         <div class="hist-metrics">
