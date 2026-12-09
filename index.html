@@ -10,7 +10,7 @@
 
     <style>
         :root {
-            /* NORDIC SLATE PALETTE TOKENS (ZERO GRADIENTS) */
+            /* NORDIC SLATE PALETTE TOKENS (ZERO GRADIENTS ON BUTTONS) */
             --pal-obsidian: #06141B;
             --pal-midnight: #11212D;
             --pal-charcoal: #253745;
@@ -33,13 +33,14 @@
             --text-secondary: var(--pal-mist);
             --text-muted: #88979B;
 
-            /* SEMANTIC AQI & STATUS TOKENS (SOLID FILLS) */
+            /* SEMANTIC AQI & STATUS TOKENS */
             --aqi-good: #52B788;
             --aqi-moderate: #F4D35E;
             --aqi-sensitive: #F9844A;
             --aqi-sensitive-surface: #7C3411;
             --aqi-unhealthy: #E63946;
             --aqi-unhealthy-surface: #7D1620;
+            --aqi-glow-color: rgba(82, 183, 136, 0.75);
 
             /* MOTION */
             --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
@@ -66,11 +67,51 @@
             flex-direction: column;
             align-items: center;
             overflow-x: hidden;
+            position: relative;
         }
 
         :focus-visible {
             outline: 2px solid var(--pal-cloud);
             outline-offset: 2px;
+        }
+
+        /* =========================================================
+           SCREEN-EDGE VIGNETTE (LIGHTWEIGHT GPU OPACITY PULSE)
+           ========================================================= */
+        .screen-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.6s var(--ease-fluid), box-shadow 0.6s var(--ease-fluid);
+        }
+
+        .screen-vignette.vignette-good {
+            opacity: 0.55;
+            box-shadow: inset 0 0 44px rgba(82, 183, 136, 0.16);
+        }
+
+        .screen-vignette.vignette-moderate {
+            opacity: 0.65;
+            box-shadow: inset 0 0 50px rgba(244, 211, 94, 0.20);
+        }
+
+        .screen-vignette.vignette-sensitive {
+            opacity: 1;
+            box-shadow: inset 0 0 70px rgba(249, 132, 74, 0.36);
+            animation: vignettePulse 2.4s ease-in-out infinite;
+        }
+
+        .screen-vignette.vignette-unhealthy {
+            opacity: 1;
+            box-shadow: inset 0 0 88px rgba(230, 57, 70, 0.50);
+            animation: vignettePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes vignettePulse {
+            0%, 100% { opacity: 0.52; }
+            50% { opacity: 1; }
         }
 
         /* =========================================================
@@ -103,6 +144,8 @@
         .container {
             width: 100%;
             max-width: 1280px;
+            position: relative;
+            z-index: 1;
             animation: pageReveal 0.4s var(--ease-fluid) both;
         }
 
@@ -631,7 +674,7 @@
             flex-shrink: 0;
         }
 
-        /* IN-PANEL HEALTH WARNING CARD (SOLID, CLEAN, UNTRUNCATED) */
+        /* IN-PANEL HEALTH WARNING CARD */
         .alert-banner {
             display: none;
             flex-direction: column;
@@ -703,11 +746,14 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        /* AQI HERO CARD */
+        /* =========================================================
+           AQI HERO CARD + SMOOTH FLUID GLOWING PROGRESS BAR
+           ========================================================= */
         .aqi-hero {
             border-radius: 14px;
             padding: 18px 20px;
             margin-bottom: 16px;
+            transition: border-color 0.45s var(--ease-fluid);
         }
 
         .aqi-hero.hero-sensitive {
@@ -724,7 +770,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
 
         .aqi-number-group {
@@ -739,6 +785,7 @@
             line-height: 1;
             color: var(--pal-cloud);
             font-variant-numeric: tabular-nums;
+            transition: color 0.4s var(--ease-fluid);
         }
 
         .aqi-unit {
@@ -758,23 +805,108 @@
             background-color: var(--pal-cloud);
             text-transform: uppercase;
             line-height: 1.35;
+            transition: background-color 0.4s var(--ease-fluid), color 0.4s var(--ease-fluid);
         }
 
-        .aqi-scale-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            height: 8px;
-            margin-bottom: 8px;
+        /* FLUID GLOWING PROGRESS BAR */
+        .aqi-progress-wrap {
+            position: relative;
         }
 
-        .scale-seg {
-            border-radius: 4px;
-            opacity: 0.24;
+        .aqi-progress-track {
+            position: relative;
+            width: 100%;
+            height: 12px;
+            border-radius: 999px;
+            background-color: var(--pal-obsidian);
+            border: 1px solid rgba(155, 168, 171, 0.24);
+            margin-bottom: 10px;
         }
 
-        .scale-seg.active-seg {
+        .aqi-track-ticks {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .aqi-track-ticks span {
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            width: 1px;
+            background-color: rgba(204, 208, 207, 0.22);
+        }
+
+        .aqi-progress-fill {
+            position: relative;
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background-color: var(--aqi-good);
+            box-shadow:
+                0 0 18px var(--aqi-glow-color),
+                0 0 6px var(--aqi-glow-color);
+            transition:
+                width 0.85s var(--ease-fluid),
+                background-color 0.45s var(--ease-fluid),
+                box-shadow 0.45s var(--ease-fluid);
+            z-index: 1;
+        }
+
+        .aqi-progress-sheen {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .aqi-progress-sheen::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -50%;
+            width: 50%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.48) 50%,
+                transparent 100%
+            );
+            animation: fluidProgressFlow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .aqi-progress-tip {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translate(50%, -50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            box-shadow:
+                0 0 14px 3px var(--aqi-glow-color),
+                0 0 4px 1px #ffffff;
+            opacity: 0;
+            transition: opacity 0.35s var(--ease-fluid), box-shadow 0.45s var(--ease-fluid);
+            animation: tipGlowPulse 1.9s ease-in-out infinite;
+            z-index: 3;
+        }
+
+        .aqi-progress-tip.is-active {
             opacity: 1;
+        }
+
+        @keyframes fluidProgressFlow {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(300%); }
+        }
+
+        @keyframes tipGlowPulse {
+            0%, 100% { transform: translate(50%, -50%) scale(0.95); }
+            50% { transform: translate(50%, -50%) scale(1.16); }
         }
 
         .aqi-scale-labels {
@@ -783,7 +915,16 @@
             flex-wrap: wrap;
             gap: 6px;
             font-size: 0.7rem;
-            color: var(--pal-mist);
+            color: var(--text-muted);
+        }
+
+        .aqi-scale-labels span {
+            transition: color 0.3s var(--ease-fluid), font-weight 0.3s var(--ease-fluid);
+        }
+
+        .aqi-scale-labels span.active-label {
+            color: var(--pal-cloud);
+            font-weight: 800;
         }
 
         /* ADVISORY CARD */
@@ -792,6 +933,7 @@
             border-radius: 10px;
             padding: 14px 16px;
             margin-bottom: 16px;
+            transition: border-left-color 0.4s var(--ease-fluid);
         }
 
         .advisory-label {
@@ -801,6 +943,7 @@
             text-transform: uppercase;
             letter-spacing: 0.04em;
             margin-bottom: 6px;
+            transition: color 0.4s var(--ease-fluid);
         }
 
         .advisory-text {
@@ -1114,7 +1257,7 @@
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 10px;
-                margin-bottom: 14px;
+                margin-bottom: 16px;
             }
 
             .aqi-number {
@@ -1166,7 +1309,7 @@
                 line-height: 1.6;
             }
 
-            /* 2x2 Metrics Grid (Balanced, never squished) */
+            /* 2x2 Metrics Grid */
             .metrics-grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 10px;
@@ -1185,7 +1328,7 @@
                 font-size: 1.05rem;
             }
 
-            /* Single-Column History List (Clear & scannable) */
+            /* Single-Column History List */
             .history-list {
                 display: flex;
                 flex-direction: column;
@@ -1228,6 +1371,9 @@
     </style>
 </head>
 <body>
+
+    <!-- SCREEN-EDGE VIGNETTE (DYNAMIC AQI EDGE GLOW) -->
+    <div class="screen-vignette" id="screenVignette" aria-hidden="true"></div>
 
     <div class="container">
         <!-- NAVIGATION BAR -->
@@ -1375,7 +1521,7 @@
                     </div>
                 </div>
 
-                <!-- INDIKATOR AQI UTAMA -->
+                <!-- INDIKATOR AQI UTAMA (SMOOTH FLUID & GLOWING PROGRESS BAR) -->
                 <div class="aqi-hero glass-subcard" id="aqiHeroCard">
                     <div class="aqi-top-row">
                         <div class="aqi-number-group">
@@ -1385,18 +1531,23 @@
                         <span class="aqi-badge" id="categoryBadge">--</span>
                     </div>
 
-                    <div class="aqi-scale-wrap">
-                        <div class="aqi-scale-bar">
-                            <div class="scale-seg" id="segBaik" style="background-color: var(--aqi-good);"></div>
-                            <div class="scale-seg" id="segSedang" style="background-color: var(--aqi-moderate);"></div>
-                            <div class="scale-seg" id="segSensitif" style="background-color: var(--aqi-sensitive);"></div>
-                            <div class="scale-seg" id="segBahaya" style="background-color: var(--aqi-unhealthy);"></div>
+                    <div class="aqi-progress-wrap">
+                        <div class="aqi-progress-track" role="progressbar" aria-label="Indeks Kualitas Udara" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" id="aqiProgressTrack">
+                            <div class="aqi-track-ticks" aria-hidden="true">
+                                <span style="left: 25%;"></span>
+                                <span style="left: 50%;"></span>
+                                <span style="left: 75%;"></span>
+                            </div>
+                            <div class="aqi-progress-fill" id="aqiProgressFill">
+                                <div class="aqi-progress-sheen"></div>
+                                <div class="aqi-progress-tip" id="aqiProgressTip"></div>
+                            </div>
                         </div>
                         <div class="aqi-scale-labels">
-                            <span>0-50 Baik</span>
-                            <span>51-100 Sedang</span>
-                            <span>101-150 Sensitif</span>
-                            <span>151+ Tidak Sehat</span>
+                            <span id="lblBaik">0-50 Baik</span>
+                            <span id="lblSedang">51-100 Sedang</span>
+                            <span id="lblSensitif">101-150 Sensitif</span>
+                            <span id="lblBahaya">151+ Tidak Sehat</span>
                         </div>
                     </div>
                 </div>
@@ -1561,9 +1712,12 @@
         let activeStationId = null;
         let currentRegionFilter = 'ALL';
         let currentStatusFilter = 'ALL';
+        let lastRenderedAqi = 0;
         const INTERVAL_1_JAM = 60 * 60 * 1000;
 
         // --- DOM ELEMENTS ---
+        const rootEl = document.documentElement;
+        const screenVignetteEl = document.getElementById('screenVignette');
         const tbody = document.getElementById('locationTableBody');
         const stationCountBadge = document.getElementById('stationCountBadge');
         const mobileStationCountBadge = document.getElementById('mobileStationCountBadge');
@@ -1582,6 +1736,9 @@
         const aqiHeroCardEl = document.getElementById('aqiHeroCard');
         const aqiValueEl = document.getElementById('aqiValue');
         const categoryBadgeEl = document.getElementById('categoryBadge');
+        const aqiProgressTrackEl = document.getElementById('aqiProgressTrack');
+        const aqiProgressFillEl = document.getElementById('aqiProgressFill');
+        const aqiProgressTipEl = document.getElementById('aqiProgressTip');
         const advisoryBoxEl = document.getElementById('advisoryBox');
         const advisoryTitleEl = document.getElementById('advisoryTitle');
         const overviewTextEl = document.getElementById('overviewText');
@@ -1590,6 +1747,44 @@
         const humidValueEl = document.getElementById('humidValue');
         const stationIdEl = document.getElementById('stationId');
         const historyContainer = document.getElementById('historyContainer');
+
+        // --- ANIMASI ANGKA AQI FLUID ---
+        function animateAqiCounter(targetValue) {
+            const startValue = Number.isFinite(lastRenderedAqi) ? lastRenderedAqi : 0;
+            const duration = 650;
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(startValue + (targetValue - startValue) * eased);
+                aqiValueEl.innerText = current;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    lastRenderedAqi = targetValue;
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        // --- UPDATE FLUID GLOWING PROGRESS BAR ---
+        function updateFluidProgressBar(aqi, statusColor, glowColor, isInactive = false) {
+            if (isInactive) {
+                aqiProgressFillEl.style.width = '0%';
+                aqiProgressTipEl.classList.remove('is-active');
+                aqiProgressTrackEl.setAttribute('aria-valuenow', '0');
+                return;
+            }
+
+            // Skala 0-200 agar 0-50 (0-25%), 51-100 (25-50%), 101-150 (50-75%), 151+ (75-100%)
+            const percent = Math.min(100, Math.max(6, (aqi / 200) * 100));
+            rootEl.style.setProperty('--aqi-glow-color', glowColor);
+            aqiProgressFillEl.style.backgroundColor = statusColor;
+            aqiProgressFillEl.style.width = `${percent.toFixed(1)}%`;
+            aqiProgressTipEl.classList.add('is-active');
+            aqiProgressTrackEl.setAttribute('aria-valuenow', String(aqi));
+        }
 
         // --- NAVIGASI TAB ---
         function switchTab(tab) {
@@ -1785,10 +1980,12 @@
                 .catch(error => console.error('Error fetching lokasi:', error));
         }
 
-        // --- RESET STATE WARNING IN-PANEL ---
-        function clearInPanelWarnings() {
+        // --- RESET STATE WARNING & VIGNETTE ---
+        function clearVisualIndicators() {
             alertBannerEl.classList.remove('is-visible', 'alert-sensitive', 'alert-unhealthy');
             aqiHeroCardEl.classList.remove('hero-sensitive', 'hero-unhealthy');
+            screenVignetteEl.classList.remove('vignette-good', 'vignette-moderate', 'vignette-sensitive', 'vignette-unhealthy');
+            document.querySelectorAll('.aqi-scale-labels span').forEach(el => el.classList.remove('active-label'));
         }
 
         // --- 2. TARIK DATA PENGUKURAN & CUACA REAL-TIME ---
@@ -1813,11 +2010,11 @@
                     stationFullNameEl.innerText = stationObj ? stationObj.nama_stasiun : `Wilayah ${data.wilayah}`;
                     stationIdEl.innerText = `#${String(data.id_lokasi).padStart(2, '0')}`;
 
-                    document.querySelectorAll('.scale-seg').forEach(el => el.classList.remove('active-seg'));
-                    clearInPanelWarnings();
+                    clearVisualIndicators();
 
                     // KONDISI JIKA STASIUN NONAKTIF
                     if (data.status && data.status.toLowerCase() !== 'aktif') {
+                        lastRenderedAqi = 0;
                         detailStatusPillEl.innerText = 'TIDAK AKTIF';
                         detailStatusPillEl.classList.add('is-off');
 
@@ -1828,6 +2025,8 @@
                         categoryBadgeEl.style.backgroundColor = "var(--aqi-unhealthy)";
                         categoryBadgeEl.style.color = "#ffffff";
                         categoryBadgeEl.innerText = "STASIUN NONAKTIF";
+
+                        updateFluidProgressBar(0, 'var(--pal-slate)', 'transparent', true);
 
                         advisoryBoxEl.style.borderLeftColor = "var(--aqi-unhealthy)";
                         advisoryTitleEl.style.color = "var(--aqi-unhealthy)";
@@ -1849,27 +2048,33 @@
                     currentTimeEl.innerText = data.live.waktu_pengukuran;
 
                     const aqi = Number(data.live.aqi);
-                    aqiValueEl.innerText = aqi;
+                    animateAqiCounter(aqi);
                     pm25ValueEl.innerText = `${data.live.pm25} µg/m³`;
                     tempValueEl.innerText = `${data.suhu} °C`;
                     humidValueEl.innerText = `${data.kelembapan} %`;
 
-                    let statusColor, badgeTextColor, overview, activeSegId;
+                    let statusColor, glowColor, badgeTextColor, overview, activeLabelId, vignetteClass;
 
                     if (aqi <= 50) {
                         statusColor = 'var(--aqi-good)';
+                        glowColor = 'rgba(82, 183, 136, 0.72)';
                         badgeTextColor = 'var(--pal-obsidian)';
-                        activeSegId = 'segBaik';
+                        activeLabelId = 'lblBaik';
+                        vignetteClass = 'vignette-good';
                         overview = `Udara di wilayah ${data.wilayah} (${reg}) tergolong bersih dan segar. Kondisi aman serta ideal untuk seluruh aktivitas luar ruangan.`;
                     } else if (aqi <= 100) {
                         statusColor = 'var(--aqi-moderate)';
+                        glowColor = 'rgba(244, 211, 94, 0.72)';
                         badgeTextColor = 'var(--pal-obsidian)';
-                        activeSegId = 'segSedang';
+                        activeLabelId = 'lblSedang';
+                        vignetteClass = 'vignette-moderate';
                         overview = `Kualitas udara di ${data.wilayah} (${reg}) berada pada tingkat sedang. Aman bagi masyarakat umum, kelompok sensitif tetap disarankan memantau kondisi.`;
                     } else if (aqi <= 150) {
                         statusColor = 'var(--aqi-sensitive)';
+                        glowColor = 'rgba(249, 132, 74, 0.82)';
                         badgeTextColor = 'var(--pal-obsidian)';
-                        activeSegId = 'segSensitif';
+                        activeLabelId = 'lblSensitif';
+                        vignetteClass = 'vignette-sensitive';
                         overview = `Tingkat polusi udara meningkat di ${data.wilayah} (${reg}). Penderita asma, anak-anak, dan lansia disarankan memakai masker saat berada di luar ruangan.`;
 
                         alertBannerEl.classList.add('is-visible', 'alert-sensitive');
@@ -1879,8 +2084,10 @@
                         alertDescEl.innerText = `Konsentrasi partikel polutan di ${data.wilayah} (${reg}) mencapai US AQI ${aqi}. Batasi aktivitas di luar ruangan bagi anak-anak, lansia, ibu hamil, serta penderita gangguan pernapasan.`;
                     } else {
                         statusColor = 'var(--aqi-unhealthy)';
+                        glowColor = 'rgba(230, 57, 70, 0.90)';
                         badgeTextColor = '#ffffff';
-                        activeSegId = 'segBahaya';
+                        activeLabelId = 'lblBahaya';
+                        vignetteClass = 'vignette-unhealthy';
                         overview = `Kualitas udara di ${data.wilayah} (${reg}) berada pada kategori tidak sehat. Hentikan aktivitas fisik berat di luar ruangan dan gunakan masker pelindung N95.`;
 
                         alertBannerEl.classList.add('is-visible', 'alert-unhealthy');
@@ -1890,7 +2097,10 @@
                         alertDescEl.innerText = `Indeks US AQI di ${data.wilayah} (${reg}) mencapai ${aqi} (Tidak Sehat). Semua warga berisiko mengalami iritasi saluran pernapasan—tetap berada di dalam ruangan dan tutup ventilasi udara luar.`;
                     }
 
-                    document.getElementById(activeSegId).classList.add('active-seg');
+                    screenVignetteEl.classList.add(vignetteClass);
+                    document.getElementById(activeLabelId).classList.add('active-label');
+                    updateFluidProgressBar(aqi, statusColor, glowColor, false);
+
                     aqiValueEl.style.color = statusColor;
                     categoryBadgeEl.style.backgroundColor = statusColor;
                     categoryBadgeEl.style.color = badgeTextColor;
