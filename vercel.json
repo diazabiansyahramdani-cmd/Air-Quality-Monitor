@@ -5,7 +5,7 @@
     }
   },
   "routes": [
-    { "src": "/api\\.php", "dest": "/api/api.php" },
+    { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/(.*)", "dest": "/$1" }
   ]
 }
