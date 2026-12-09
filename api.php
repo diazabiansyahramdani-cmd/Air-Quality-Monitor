@@ -1,5 +1,6 @@
 <?php
 error_reporting(0);
+mysqli_report(MYSQLI_REPORT_OFF);
 header('Content-Type: application/json');
 date_default_timezone_set('Asia/Jakarta');
 
@@ -11,8 +12,8 @@ $port = getenv('DB_PORT') ? (int)getenv('DB_PORT') : 3306;
 
 $conn = mysqli_init();
 
-// Aktifkan SSL otomatis jika terhubung ke TiDB Cloud
 if ($host !== "localhost" && $host !== "127.0.0.1") {
+    mysqli_options($conn, MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, false);
     mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
     $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port, NULL, MYSQLI_CLIENT_SSL);
 } else {
