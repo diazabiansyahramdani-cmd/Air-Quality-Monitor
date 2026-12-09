@@ -3,14 +3,24 @@ error_reporting(0);
 header('Content-Type: application/json');
 date_default_timezone_set('Asia/Jakarta');
 
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db   = "air_quality";
+$host = getenv('DB_HOST') ?: "localhost";
+$user = getenv('DB_USER') ?: "root";
+$pass = getenv('DB_PASS') ?: "";
+$db   = getenv('DB_NAME') ?: "air_quality";
+$port = getenv('DB_PORT') ? (int)getenv('DB_PORT') : 3306;
 
-$conn = new mysqli($host, $user, $pass, $db);
-if ($conn->connect_error) {
-    echo json_encode(["error" => "Koneksi database gagal: " . $conn->connect_error]);
+$conn = mysqli_init();
+
+// Aktifkan SSL otomatis jika terhubung ke TiDB Cloud
+if ($host !== "localhost" && $host !== "127.0.0.1") {
+    mysqli_ssl_set($conn, NULL, NULL, NULL, NULL, NULL);
+    $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port, NULL, MYSQLI_CLIENT_SSL);
+} else {
+    $connected = @mysqli_real_connect($conn, $host, $user, $pass, $db, $port);
+}
+
+if (!$connected) {
+    echo json_encode(["error" => "Koneksi database gagal: " . mysqli_connect_error()]);
     exit;
 }
 
