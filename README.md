@@ -41,9 +41,3 @@ Database relasional terdiri dari dua tabel dengan relasi **1:N** (*One-to-Many*)
 2. **`data_kualitas_udara`** — Menyimpan data pengukuran terbaru setiap stasiun aktif (`id_data`, `id_lokasi`, `waktu_pengukuran`, `pm25`, `aqi`, `kategori`).
 
 ---
-
-## Cara Menjalankan Proyek (Lokal via XAMPP)
-
-1. **Clone atau Unduh Repository**
-   ```bash
-   git clone [https://github.com/diazabiansyahramdani-cmd/Air-Quality-Monitor.git](https://github.com/diazabiansyahramdani-cmd/Air-Quality-Monitor.git)
