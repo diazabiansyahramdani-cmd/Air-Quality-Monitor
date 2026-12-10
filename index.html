@@ -40,7 +40,7 @@
             --aqi-sensitive-surface: #7C3411;
             --aqi-unhealthy: #E63946;
             --aqi-unhealthy-surface: #7D1620;
-            --aqi-glow-color: rgba(82, 183, 136, 0.75);
+            --aqi-glow-color: rgba(82, 183, 136, 0.78);
 
             /* MOTION */
             --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
@@ -54,6 +54,7 @@
 
         html {
             font-size: 16px;
+            overflow-x: clip;
         }
 
         body {
@@ -66,8 +67,6 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            overflow-x: hidden;
-            position: relative;
         }
 
         :focus-visible {
@@ -76,41 +75,54 @@
         }
 
         /* =========================================================
-           SCREEN-EDGE VIGNETTE (LIGHTWEIGHT GPU OPACITY PULSE)
+           FULL-PAGE VIEWPORT-LOCKED SCREEN VIGNETTE (ANTI-CLIPPING)
            ========================================================= */
         .screen-vignette {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
             pointer-events: none;
-            z-index: 50;
+            z-index: 9999;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            will-change: opacity;
             opacity: 0;
-            transition: opacity 0.6s var(--ease-fluid), box-shadow 0.6s var(--ease-fluid);
+            transition: opacity 0.45s var(--ease-fluid);
         }
 
         .screen-vignette.vignette-good {
-            opacity: 0.55;
-            box-shadow: inset 0 0 44px rgba(82, 183, 136, 0.16);
+            opacity: 1;
+            box-shadow: inset 0 0 85px rgba(82, 183, 136, 0.24);
+            background: radial-gradient(circle at center, transparent 58%, rgba(82, 183, 136, 0.08) 100%);
         }
 
         .screen-vignette.vignette-moderate {
-            opacity: 0.65;
-            box-shadow: inset 0 0 50px rgba(244, 211, 94, 0.20);
+            opacity: 1;
+            box-shadow: inset 0 0 95px rgba(244, 211, 94, 0.28);
+            background: radial-gradient(circle at center, transparent 56%, rgba(244, 211, 94, 0.10) 100%);
         }
 
         .screen-vignette.vignette-sensitive {
             opacity: 1;
-            box-shadow: inset 0 0 70px rgba(249, 132, 74, 0.36);
-            animation: vignettePulse 2.4s ease-in-out infinite;
+            box-shadow: inset 0 0 115px rgba(249, 132, 74, 0.44);
+            background: radial-gradient(circle at center, transparent 52%, rgba(249, 132, 74, 0.16) 100%);
+            animation: vignetteBreathe 2.6s ease-in-out infinite;
         }
 
         .screen-vignette.vignette-unhealthy {
             opacity: 1;
-            box-shadow: inset 0 0 88px rgba(230, 57, 70, 0.50);
-            animation: vignettePulse 1.5s ease-in-out infinite;
+            box-shadow: inset 0 0 135px rgba(230, 57, 70, 0.56);
+            background: radial-gradient(circle at center, transparent 48%, rgba(230, 57, 70, 0.22) 100%);
+            animation: vignetteBreathe 1.7s ease-in-out infinite;
         }
 
-        @keyframes vignettePulse {
-            0%, 100% { opacity: 0.52; }
+        @keyframes vignetteBreathe {
+            0%, 100% { opacity: 0.80; }
             50% { opacity: 1; }
         }
 
@@ -139,19 +151,13 @@
         }
 
         /* =========================================================
-           MAIN CONTAINER & NAVIGATION
+           MAIN CONTAINER & NAVIGATION WITH ENTRANCE CHOREOGRAPHY
            ========================================================= */
         .container {
             width: 100%;
             max-width: 1280px;
             position: relative;
             z-index: 1;
-            animation: pageReveal 0.4s var(--ease-fluid) both;
-        }
-
-        @keyframes pageReveal {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         .topbar {
@@ -163,6 +169,51 @@
             border-radius: 16px;
             padding: 14px 20px;
             margin-bottom: 20px;
+            animation: slideDownFade 0.55s var(--ease-fluid) both;
+        }
+
+        @keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes panelRiseFade {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rowCascadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes cardPopRefresh {
+            0% {
+                opacity: 0.65;
+                transform: translateY(6px) scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .brand {
@@ -180,6 +231,11 @@
             display: grid;
             place-items: center;
             flex-shrink: 0;
+            transition: transform 0.3s var(--ease-fluid);
+        }
+
+        .brand:hover .brand-icon {
+            transform: rotate(-6deg) scale(1.05);
         }
 
         .brand-title {
@@ -222,12 +278,16 @@
             font-weight: 700;
             cursor: pointer;
             text-transform: uppercase;
-            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid);
+            transition: background-color 0.22s var(--ease-fluid), color 0.22s var(--ease-fluid), transform 0.16s var(--ease-fluid);
         }
 
         .tab-btn:hover {
             background-color: var(--pal-charcoal);
             color: var(--pal-cloud);
+        }
+
+        .tab-btn:active {
+            transform: scale(0.97);
         }
 
         .tab-btn.active {
@@ -375,6 +435,15 @@
         .panel {
             border-radius: 18px;
             padding: 20px;
+            transition: border-color 0.35s var(--ease-fluid), box-shadow 0.35s var(--ease-fluid);
+        }
+
+        .desktop-stations-panel {
+            animation: panelRiseFade 0.6s var(--ease-fluid) 0.08s both;
+        }
+
+        #detailPanel {
+            animation: panelRiseFade 0.6s var(--ease-fluid) 0.16s both;
         }
 
         .panel-header {
@@ -442,12 +511,16 @@
             padding: 8px 13px;
             border-radius: 7px;
             cursor: pointer;
-            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid);
+            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid), transform 0.16s var(--ease-fluid);
         }
 
         .filter-pill:hover {
             color: var(--pal-cloud);
             background-color: var(--pal-charcoal);
+        }
+
+        .filter-pill:active {
+            transform: scale(0.97);
         }
 
         .filter-pill.active {
@@ -509,7 +582,8 @@
         tbody tr.station-row {
             border-bottom: 1px solid rgba(74, 92, 106, 0.25);
             cursor: pointer;
-            transition: background-color 0.18s var(--ease-fluid);
+            transition: background-color 0.22s var(--ease-fluid), transform 0.22s var(--ease-fluid), box-shadow 0.22s var(--ease-fluid);
+            animation: rowCascadeIn 0.36s var(--ease-fluid) both;
         }
 
         tbody tr.station-row:last-child {
@@ -517,11 +591,12 @@
         }
 
         tbody tr.station-row:hover {
-            background-color: rgba(37, 55, 69, 0.55);
+            background-color: rgba(37, 55, 69, 0.65);
+            transform: translateX(3px);
         }
 
         tbody tr.selected-row {
-            background-color: rgba(74, 92, 106, 0.40);
+            background-color: rgba(74, 92, 106, 0.44);
             box-shadow: inset 4px 0 0 var(--pal-cloud);
         }
 
@@ -564,6 +639,15 @@
             border: 1px solid rgba(82, 183, 136, 0.34);
         }
 
+        .status-aktif svg {
+            animation: statusDotPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusDotPulse {
+            0%, 100% { opacity: 0.65; transform: scale(0.92); }
+            50% { opacity: 1; transform: scale(1.18); }
+        }
+
         .status-nonaktif {
             color: var(--aqi-unhealthy);
             background-color: rgba(230, 57, 70, 0.14);
@@ -583,7 +667,7 @@
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
-            transition: background-color 0.18s var(--ease-fluid), color 0.18s var(--ease-fluid);
+            transition: background-color 0.2s var(--ease-fluid), color 0.2s var(--ease-fluid), transform 0.16s var(--ease-fluid);
         }
 
         tbody tr.selected-row .btn-view,
@@ -591,6 +675,10 @@
             background-color: var(--pal-cloud);
             color: var(--pal-obsidian);
             border-color: var(--pal-cloud);
+        }
+
+        .btn-view:active {
+            transform: scale(0.96);
         }
 
         /* =========================================================
@@ -654,6 +742,7 @@
             font-weight: 800;
             color: var(--pal-cloud);
             line-height: 1.25;
+            transition: opacity 0.25s var(--ease-fluid);
         }
 
         .station-sub {
@@ -683,6 +772,7 @@
             padding: 14px 16px;
             margin-bottom: 16px;
             color: #ffffff;
+            animation: cardPopRefresh 0.38s var(--ease-fluid) both;
         }
 
         .alert-banner.is-visible {
@@ -753,15 +843,17 @@
             border-radius: 14px;
             padding: 18px 20px;
             margin-bottom: 16px;
-            transition: border-color 0.45s var(--ease-fluid);
+            transition: border-color 0.45s var(--ease-fluid), box-shadow 0.45s var(--ease-fluid);
         }
 
         .aqi-hero.hero-sensitive {
             border: 1.5px solid var(--aqi-sensitive);
+            box-shadow: 0 8px 28px rgba(249, 132, 74, 0.18);
         }
 
         .aqi-hero.hero-unhealthy {
             border: 1.5px solid var(--aqi-unhealthy);
+            box-shadow: 0 8px 32px rgba(230, 57, 70, 0.24);
         }
 
         .aqi-top-row {
@@ -805,7 +897,7 @@
             background-color: var(--pal-cloud);
             text-transform: uppercase;
             line-height: 1.35;
-            transition: background-color 0.4s var(--ease-fluid), color 0.4s var(--ease-fluid);
+            transition: background-color 0.4s var(--ease-fluid), color 0.4s var(--ease-fluid), transform 0.3s var(--ease-fluid);
         }
 
         /* FLUID GLOWING PROGRESS BAR */
@@ -816,10 +908,10 @@
         .aqi-progress-track {
             position: relative;
             width: 100%;
-            height: 12px;
+            height: 13px;
             border-radius: 999px;
             background-color: var(--pal-obsidian);
-            border: 1px solid rgba(155, 168, 171, 0.24);
+            border: 1px solid rgba(155, 168, 171, 0.26);
             margin-bottom: 10px;
         }
 
@@ -835,7 +927,7 @@
             top: 2px;
             bottom: 2px;
             width: 1px;
-            background-color: rgba(204, 208, 207, 0.22);
+            background-color: rgba(204, 208, 207, 0.24);
         }
 
         .aqi-progress-fill {
@@ -845,10 +937,10 @@
             border-radius: 999px;
             background-color: var(--aqi-good);
             box-shadow:
-                0 0 18px var(--aqi-glow-color),
-                0 0 6px var(--aqi-glow-color);
+                0 0 20px var(--aqi-glow-color),
+                0 0 8px var(--aqi-glow-color);
             transition:
-                width 0.85s var(--ease-fluid),
+                width 0.9s var(--ease-fluid),
                 background-color 0.45s var(--ease-fluid),
                 box-shadow 0.45s var(--ease-fluid);
             z-index: 1;
@@ -866,15 +958,15 @@
             position: absolute;
             top: 0;
             bottom: 0;
-            left: -50%;
-            width: 50%;
+            left: -60%;
+            width: 60%;
             background: linear-gradient(
                 90deg,
                 transparent 0%,
-                rgba(255, 255, 255, 0.48) 50%,
+                rgba(255, 255, 255, 0.55) 50%,
                 transparent 100%
             );
-            animation: fluidProgressFlow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            animation: fluidProgressFlow 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
 
         .aqi-progress-tip {
@@ -882,16 +974,16 @@
             right: 0;
             top: 50%;
             transform: translate(50%, -50%);
-            width: 16px;
-            height: 16px;
+            width: 17px;
+            height: 17px;
             border-radius: 50%;
             background-color: #ffffff;
             box-shadow:
-                0 0 14px 3px var(--aqi-glow-color),
-                0 0 4px 1px #ffffff;
+                0 0 16px 4px var(--aqi-glow-color),
+                0 0 5px 1px #ffffff;
             opacity: 0;
             transition: opacity 0.35s var(--ease-fluid), box-shadow 0.45s var(--ease-fluid);
-            animation: tipGlowPulse 1.9s ease-in-out infinite;
+            animation: tipGlowPulse 1.8s ease-in-out infinite;
             z-index: 3;
         }
 
@@ -901,12 +993,12 @@
 
         @keyframes fluidProgressFlow {
             0% { transform: translateX(0%); }
-            100% { transform: translateX(300%); }
+            100% { transform: translateX(280%); }
         }
 
         @keyframes tipGlowPulse {
-            0%, 100% { transform: translate(50%, -50%) scale(0.95); }
-            50% { transform: translate(50%, -50%) scale(1.16); }
+            0%, 100% { transform: translate(50%, -50%) scale(0.92); }
+            50% { transform: translate(50%, -50%) scale(1.2); }
         }
 
         .aqi-scale-labels {
@@ -963,6 +1055,13 @@
         .metric-card {
             border-radius: 10px;
             padding: 12px 14px;
+            transition: transform 0.25s var(--ease-fluid), border-color 0.25s var(--ease-fluid), background-color 0.25s var(--ease-fluid);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--pal-mist);
+            background-color: rgba(17, 33, 45, 0.9);
         }
 
         .metric-label {
@@ -1018,6 +1117,13 @@
             padding: 11px 14px;
             font-size: 0.8rem;
             font-variant-numeric: tabular-nums;
+            transition: transform 0.22s var(--ease-fluid), border-color 0.22s var(--ease-fluid);
+            animation: rowCascadeIn 0.36s var(--ease-fluid) both;
+        }
+
+        .history-row:hover {
+            transform: translateX(4px);
+            border-color: var(--pal-slate);
         }
 
         .hist-time {
@@ -1047,11 +1153,17 @@
             opacity: 0.45;
         }
 
+        .data-refreshed .metric-card,
+        .data-refreshed .advisory-card {
+            animation: cardPopRefresh 0.38s var(--ease-fluid) both;
+        }
+
         /* INFO TAB */
         .info-container {
             display: none;
             max-width: 860px;
             margin: 0 auto;
+            animation: panelRiseFade 0.45s var(--ease-fluid) both;
         }
 
         .info-stack {
@@ -1088,6 +1200,11 @@
             border-left: 3px solid var(--pal-cloud);
             border-radius: 10px;
             padding: 13px 15px;
+            transition: transform 0.22s var(--ease-fluid);
+        }
+
+        .member-card:hover {
+            transform: translateY(-2px);
         }
 
         .member-index {
@@ -1360,19 +1477,11 @@
                 grid-template-columns: 1fr;
             }
         }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
     </style>
 </head>
 <body>
 
-    <!-- SCREEN-EDGE VIGNETTE (DYNAMIC AQI EDGE GLOW) -->
+    <!-- FULL-PAGE SCREEN-EDGE VIGNETTE -->
     <div class="screen-vignette" id="screenVignette" aria-hidden="true"></div>
 
     <div class="container">
@@ -1713,6 +1822,7 @@
         let currentRegionFilter = 'ALL';
         let currentStatusFilter = 'ALL';
         let lastRenderedAqi = 0;
+        let animateTableOnNextRender = true;
         const INTERVAL_1_JAM = 60 * 60 * 1000;
 
         // --- DOM ELEMENTS ---
@@ -1751,7 +1861,7 @@
         // --- ANIMASI ANGKA AQI FLUID ---
         function animateAqiCounter(targetValue) {
             const startValue = Number.isFinite(lastRenderedAqi) ? lastRenderedAqi : 0;
-            const duration = 650;
+            const duration = 700;
             const startTime = performance.now();
 
             function step(now) {
@@ -1777,13 +1887,15 @@
                 return;
             }
 
-            // Skala 0-200 agar 0-50 (0-25%), 51-100 (25-50%), 101-150 (50-75%), 151+ (75-100%)
             const percent = Math.min(100, Math.max(6, (aqi / 200) * 100));
             rootEl.style.setProperty('--aqi-glow-color', glowColor);
             aqiProgressFillEl.style.backgroundColor = statusColor;
-            aqiProgressFillEl.style.width = `${percent.toFixed(1)}%`;
-            aqiProgressTipEl.classList.add('is-active');
             aqiProgressTrackEl.setAttribute('aria-valuenow', String(aqi));
+
+            requestAnimationFrame(() => {
+                aqiProgressFillEl.style.width = `${percent.toFixed(1)}%`;
+                aqiProgressTipEl.classList.add('is-active');
+            });
         }
 
         // --- NAVIGASI TAB ---
@@ -1816,14 +1928,13 @@
         // --- FILTER AREA & STATUS ---
         function setRegionFilter(region) {
             currentRegionFilter = region;
+            animateTableOnNextRender = true;
 
-            // Desktop pills
             document.getElementById('regAll').classList.toggle('region-active', region === 'ALL');
             document.getElementById('regSukabumi').classList.toggle('region-active', region === 'Sukabumi');
             document.getElementById('regKalimantan').classList.toggle('region-active', region === 'Kalimantan');
             document.getElementById('regDepok').classList.toggle('region-active', region === 'Depok');
 
-            // Mobile pills
             document.getElementById('mobRegAll').classList.toggle('active', region === 'ALL');
             document.getElementById('mobRegSukabumi').classList.toggle('active', region === 'Sukabumi');
             document.getElementById('mobRegKalimantan').classList.toggle('active', region === 'Kalimantan');
@@ -1834,13 +1945,12 @@
 
         function setStatusFilter(status) {
             currentStatusFilter = status;
+            animateTableOnNextRender = true;
 
-            // Desktop pills
             document.getElementById('filterAll').classList.toggle('active', status === 'ALL');
             document.getElementById('filterAktif').classList.toggle('active', status === 'Aktif');
             document.getElementById('filterNonaktif').classList.toggle('active', status === 'Tidak Aktif');
 
-            // Mobile status buttons
             document.getElementById('mobStatusAll').classList.toggle('active', status === 'ALL');
             document.getElementById('mobStatusAktif').classList.toggle('active', status === 'Aktif');
             document.getElementById('mobStatusNonaktif').classList.toggle('active', status === 'Tidak Aktif');
@@ -1912,6 +2022,10 @@
                 return;
             }
 
+            const shouldAnimate = animateTableOnNextRender;
+            animateTableOnNextRender = false;
+            let rowCounter = 0;
+
             const regions = ['Sukabumi', 'Kalimantan', 'Depok'];
             regions.forEach(regName => {
                 const groupItems = stations.filter(s => (s.region || 'Sukabumi') === regName);
@@ -1937,6 +2051,13 @@
                     tr.className = 'station-row';
                     tr.tabIndex = 0;
                     if (isSelected) tr.classList.add('selected-row');
+
+                    if (shouldAnimate) {
+                        tr.style.animationDelay = `${Math.min(rowCounter * 28, 420)}ms`;
+                    } else {
+                        tr.style.animation = 'none';
+                    }
+                    rowCounter++;
 
                     tr.onclick = () => fetchData(loc.id_lokasi);
                     tr.onkeydown = (e) => {
@@ -1970,6 +2091,7 @@
                         if (!keepSelection || activeStationId === null) {
                             activeStationId = data[0].id_lokasi;
                         }
+                        animateTableOnNextRender = true;
                         applyFilters(false);
                         fetchData(activeStationId);
                     } else {
@@ -1988,6 +2110,13 @@
             document.querySelectorAll('.aqi-scale-labels span').forEach(el => el.classList.remove('active-label'));
         }
 
+        // --- TRIGGER REFRESH ANIMATION PADA DETAIL PANEL ---
+        function triggerDetailRefreshAnimation() {
+            detailPanel.classList.remove('data-refreshed');
+            void detailPanel.offsetWidth;
+            detailPanel.classList.add('data-refreshed');
+        }
+
         // --- 2. TARIK DATA PENGUKURAN & CUACA REAL-TIME ---
         function fetchData(id_lokasi) {
             if (!id_lokasi) return;
@@ -2002,6 +2131,7 @@
                 .then(response => response.json())
                 .then(data => {
                     detailPanel.classList.remove('is-loading');
+                    triggerDetailRefreshAnimation();
 
                     const reg = data.region || 'Sukabumi';
                     regionBadgeEl.innerText = `AREA ${reg.toUpperCase()}`;
@@ -2057,21 +2187,21 @@
 
                     if (aqi <= 50) {
                         statusColor = 'var(--aqi-good)';
-                        glowColor = 'rgba(82, 183, 136, 0.72)';
+                        glowColor = 'rgba(82, 183, 136, 0.78)';
                         badgeTextColor = 'var(--pal-obsidian)';
                         activeLabelId = 'lblBaik';
                         vignetteClass = 'vignette-good';
                         overview = `Udara di wilayah ${data.wilayah} (${reg}) tergolong bersih dan segar. Kondisi aman serta ideal untuk seluruh aktivitas luar ruangan.`;
                     } else if (aqi <= 100) {
                         statusColor = 'var(--aqi-moderate)';
-                        glowColor = 'rgba(244, 211, 94, 0.72)';
+                        glowColor = 'rgba(244, 211, 94, 0.78)';
                         badgeTextColor = 'var(--pal-obsidian)';
                         activeLabelId = 'lblSedang';
                         vignetteClass = 'vignette-moderate';
                         overview = `Kualitas udara di ${data.wilayah} (${reg}) berada pada tingkat sedang. Aman bagi masyarakat umum, kelompok sensitif tetap disarankan memantau kondisi.`;
                     } else if (aqi <= 150) {
                         statusColor = 'var(--aqi-sensitive)';
-                        glowColor = 'rgba(249, 132, 74, 0.82)';
+                        glowColor = 'rgba(249, 132, 74, 0.85)';
                         badgeTextColor = 'var(--pal-obsidian)';
                         activeLabelId = 'lblSensitif';
                         vignetteClass = 'vignette-sensitive';
@@ -2084,7 +2214,7 @@
                         alertDescEl.innerText = `Konsentrasi partikel polutan di ${data.wilayah} (${reg}) mencapai US AQI ${aqi}. Batasi aktivitas di luar ruangan bagi anak-anak, lansia, ibu hamil, serta penderita gangguan pernapasan.`;
                     } else {
                         statusColor = 'var(--aqi-unhealthy)';
-                        glowColor = 'rgba(230, 57, 70, 0.90)';
+                        glowColor = 'rgba(230, 57, 70, 0.92)';
                         badgeTextColor = '#ffffff';
                         activeLabelId = 'lblBahaya';
                         vignetteClass = 'vignette-unhealthy';
@@ -2124,7 +2254,7 @@
             if (!historyData || historyData.length === 0) {
                 historyContainer.innerHTML = `<div class="history-row glass-subcard"><span class="hist-time">${emptyMessage}</span></div>`;
             } else {
-                historyData.forEach(hist => {
+                historyData.forEach((hist, index) => {
                     const pastAqi = Number(hist.aqi);
                     let pastColor = 'var(--pal-cloud)';
                     if (pastAqi <= 50) pastColor = 'var(--aqi-good)';
@@ -2134,6 +2264,7 @@
 
                     const row = document.createElement('div');
                     row.className = 'history-row glass-subcard';
+                    row.style.animationDelay = `${index * 65}ms`;
                     row.innerHTML = `
                         <span class="hist-time">${hist.waktu_pengukuran}</span>
                         <div class="hist-metrics">
